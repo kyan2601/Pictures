@@ -7,6 +7,7 @@ from src.classes.entities.EventsMetadataFile import EventsMetadataFile
 from src.classes.workflows.AnnotateMedia import AnnotateMedia
 from src.classes.workflows.AssignDate import AssignDate
 from src.classes.workflows.AssignEvent import AssignEvent
+from src.classes.workflows.BacklogTriage import BacklogTriage
 from src.classes.workflows.DuplicateImageCheck import DuplicateImageCheck
 from src.classes.workflows.FaceClustering import FaceClustering
 from src.classes.workflows.GallerySite import GallerySite
@@ -136,6 +137,10 @@ def _faces_merge(args):
 
 def _faces_split(args):
     FaceClustering().split_cluster(args.cluster, eps=args.eps)
+
+
+def _triage_report(args):
+    BacklogTriage(directory=args.directory).report()
 
 
 def _location_enrich(args):
@@ -351,6 +356,18 @@ def main(argv=None):
         '--eps', type=float, default=0.35,
         help='Cosine-distance threshold for the split (default: 0.35, tighter than scan).')
     split_parser.set_defaults(func=_faces_split)
+
+    triage_parser = subparsers.add_parser(
+        'triage', help="Backlog triage for the 'new/' directory.")
+    triage_sub = triage_parser.add_subparsers(dest='triage_command', required=True)
+
+    triage_report_parser = triage_sub.add_parser(
+        'report',
+        help='Read-only backlog preflight: date-confidence lanes + dashboard page.')
+    triage_report_parser.add_argument(
+        '--directory',
+        help="Directory to scan (defaults to the whole 'new/' directory).")
+    triage_report_parser.set_defaults(func=_triage_report)
 
     location_parser = subparsers.add_parser(
         'location', help='Offline location enrichment from GPS coordinates.')
