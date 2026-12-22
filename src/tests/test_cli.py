@@ -375,6 +375,29 @@ class TestStatsPage:
             ('build_health_page', (), {'regenerate': True})]
 
 
+class TestTriageReport:
+    def _fake_triage(self, monkeypatch):
+        fake = _fresh_fake_class()
+        fake.report = lambda self: self.run_calls.append(('report', (), {}))
+        monkeypatch.setattr(cli, 'BacklogTriage', fake)
+        return fake
+
+    def test_defaults_to_new_directory(self, monkeypatch):
+        fake = self._fake_triage(monkeypatch)
+
+        cli.main(['triage', 'report'])
+
+        assert fake.instances[0].kwargs == {'directory': None}
+        assert fake.instances[0].run_calls == [('report', (), {})]
+
+    def test_directory_flag_is_passed_through(self, monkeypatch):
+        fake = self._fake_triage(monkeypatch)
+
+        cli.main(['triage', 'report', '--directory', 'new/phone_dump'])
+
+        assert fake.instances[0].kwargs == {'directory': 'new/phone_dump'}
+
+
 class TestMemoryLane:
     def test_passes_args_through(self, monkeypatch):
         fake = _fresh_fake_class()
