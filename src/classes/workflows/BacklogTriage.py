@@ -20,6 +20,21 @@ Tiers (see REASON_TIERS for the machine-readable reason codes):
 Lanes group tiers for action: safe = trusted + probably-fine,
 needs-review = suspect, problem = problem.
 
+Each file also gets a metadata-form profile describing the form its
+metadata arrived in — not where it came from. Identifying the exact
+source is not the goal (self-taken, AirDrop, and shared-album photos
+arrive in the same full-capture form, for example); what matters for
+triage is which form a file is in: ``full_embedded_capture``,
+``partial_embedded``, ``stripped``, ``save_time_stamped`` (the only
+timestamp is a save/download time, e.g. WeChat's
+``mmexport<epoch>.jpg`` — such files are routed to needs-review
+regardless of how plausible that timestamp looks), ``screenshot_like``,
+or ``unknown_form`` when the evidence matches no known form. Filename
+patterns are evidence for a form, not a source claim, and known
+save-time patterns are registered as data in
+``SAVE_TIME_EVIDENCE_PATTERNS`` so new ones can be added without
+rewriting the classifier.
+
 The classifier (`classify_directory` / `BacklogTriage.scan`) is deliberately
 separate from the report rendering so safe-lane ingest and the session
 triage page can reuse the same assessments.
@@ -65,6 +80,7 @@ REASON_TIERS = {
     'capture_after_mtime': TIER_SUSPECT,
     'modified_before_capture': TIER_SUSPECT,
     'copy_day_cluster': TIER_SUSPECT,
+    'save_time_stamped': TIER_SUSPECT,
     # probably-fine: embedded date present, minor gaps only
     'modified_date_only': TIER_PROBABLY_FINE,
     'exif_modified_gap': TIER_PROBABLY_FINE,
@@ -86,6 +102,10 @@ REASON_LABELS = {
     'capture_after_mtime': 'Capture date is after file modification time',
     'modified_before_capture': 'EXIF modified date is before capture date',
     'copy_day_cluster': 'No embedded date and ctime falls in a bulk-copy cluster',
+    'save_time_stamped': 'Timestamp is a save/download time, not a capture '
+                         'time (e.g. WeChat mmexport filename, or embedded '
+                         'date matching file save time with no camera '
+                         'fingerprint)',
     'modified_date_only': 'Only a modified date is embedded, no capture date',
     'exif_modified_gap': 'EXIF modified date is far from capture date (edited?)',
     'no_camera_fingerprint': 'No camera make/model embedded',
@@ -95,6 +115,31 @@ REASON_LABELS = {
 
 _TIER_RANK = {TIER_TRUSTED: 0, TIER_PROBABLY_FINE: 1,
               TIER_SUSPECT: 2, TIER_PROBLEM: 3}
+
+# Metadata forms: the form a file's metadata arrived in, inferred from
+# evidence in the file. This is deliberately not source attribution --
+# several sources arrive in the same form, and anything matching no
+# known form stays unknown_form rather than being forced into a bucket.
+FORM_FULL_CAPTURE = 'full_embedded_capture'
+FORM_PARTIAL = 'partial_embedded'
+FORM_STRIPPED = 'stripped'
+FORM_SAVE_TIME_STAMPED = 'save_time_stamped'
+FORM_SCREENSHOT_LIKE = 'screenshot_like'
+FORM_UNKNOWN = 'unknown_form'
+FORMS = (FORM_FULL_CAPTURE, FORM_PARTIAL, FORM_STRIPPED,
+         FORM_SAVE_TIME_STAMPED, FORM_SCREENSHOT_LIKE, FORM_UNKNOWN)
+FORM_LABELS = {
+    FORM_FULL_CAPTURE: 'Full embedded capture metadata (capture date + '
+                       'camera + GPS + dimensions)',
+    FORM_PARTIAL: 'Partial embedded metadata (some capture metadata, '
+                  'some missing)',
+    FORM_STRIPPED: 'Stripped (no capture date, camera, or GPS)',
+    FORM_SAVE_TIME_STAMPED: 'Save-time stamped (only timestamp is a '
+                            'save/download time, not capture time)',
+    FORM_SCREENSHOT_LIKE: 'Screenshot-like (PNG / screen dimensions, '
+                          'no camera fingerprint)',
+    FORM_UNKNOWN: 'Unknown form',
+}
 
 # Filename-embedded dates, most specific first. Each captures YYYYMMDD and
 # optionally HHMMSS.
@@ -109,6 +154,35 @@ _FILENAME_DATE_PATTERNS = [
 ]
 
 _SEQUENCE_PATTERN = re.compile(r'^(?:IMG|DSC)[_-]?(\d{3,6})(?:\D|$)', re.IGNORECASE)
+
+# Known save-time filename patterns, as data. Each pattern is evidence
+# for the save_time_stamped form, not a source claim; adding a new one
+# (another messaging app, an export tool) means adding an entry here,
+# not touching the classifier. Fields:
+#   name          evidence id recorded on the assessment
+#   markers       substrings matched case-insensitively against the path
+#   epoch_pattern optional regex capturing a download/save epoch (s or
+#                 ms) from the filename — save time, never capture time
+#   reason_code   reason added when the pattern matches
+SAVE_TIME_EVIDENCE_PATTERNS = (
+    {
+        # WeChat saves: mmexport<epoch-ms>.jpg, wx_camera_* in-app
+        # captures, microMsg cache paths. The stamped time is when the
+        # image was saved, so the date is not a capture date.
+        'name': 'wechat_mmexport',
+        'markers': ('mmexport', 'wx_camera', 'micromsg', 'wechat'),
+        'epoch_pattern': re.compile(
+            r'(?:mmexport|wx_camera[_-]?|micromsg[_-]?)(\d{10,13})(?!\d)',
+            re.IGNORECASE),
+        'reason_code': 'save_time_stamped',
+    },
+)
+# An embedded date this close to the file's own save/copy times, with no
+# camera fingerprint or GPS, looks like a save-time stamp rather than a
+# capture time.
+_SAVED_DATE_WINDOW = timedelta(days=1)
+# Phone screenshots are ~19.5:9; camera photos rarely exceed 16:9.
+_SCREEN_ASPECT_MIN = 1.9
 
 # Dates at/before this year are treated as device-default placeholders.
 _EPOCH_YEAR_CUTOFF = 1980
@@ -137,6 +211,11 @@ class FileAssessment:
     best_date: datetime = None  # best available date for grouping/reporting
     has_gps: bool = False
     camera: str = None
+    width: int = None
+    height: int = None
+    metadata_form: str = FORM_UNKNOWN
+    form_evidence: str = None  # matched evidence-pattern name, if any
+    download_date: datetime = None  # save/export time, never capture time
     ctime: datetime = None
     mtime: datetime = None
     filename_date: datetime = None
@@ -211,6 +290,39 @@ def _sequence_number(filename):
     return int(match.group(1)) if match else None
 
 
+def _parse_epoch_value(value):
+    epoch_seconds = value / 1000 if value > 10 ** 11 else value
+    try:
+        parsed = datetime.fromtimestamp(epoch_seconds)
+    except (OverflowError, OSError, ValueError):
+        return None
+    return parsed if 2010 <= parsed.year <= 2100 else None
+
+
+def match_save_time_evidence(filepath):
+    """Match a file against the SAVE_TIME_EVIDENCE_PATTERNS registry.
+
+    Returns (pattern, download_date) for the first matching pattern, or
+    (None, None). The download date is when the file was saved/exported
+    (e.g. the epoch in WeChat's ``mmexport<epoch-ms>.jpg``) — evidence
+    about the save, never about capture, so it is kept separate from
+    capture-date handling.
+    """
+    haystack = filepath.replace('\\', '/').lower()
+    filename = os.path.basename(filepath)
+    for pattern in SAVE_TIME_EVIDENCE_PATTERNS:
+        if not any(marker in haystack for marker in pattern['markers']):
+            continue
+        download_date = None
+        epoch_pattern = pattern.get('epoch_pattern')
+        if epoch_pattern:
+            match = epoch_pattern.search(filename)
+            if match:
+                download_date = _parse_epoch_value(int(match.group(1)))
+        return pattern, download_date
+    return None, None
+
+
 # ----------------------------------------------------------------------
 # Raw embedded-tag readers. Each returns a dict with any of:
 #   capture_date, modified_date, date_source, has_gps, camera
@@ -221,9 +333,11 @@ def _read_jpeg_tags(filepath):
     # Validate the image actually decodes; the exif lib alone happily
     # "parses" some truncated files.
     with PIL.Image.open(filepath) as image:
+        width, height = image.size
         image.verify()
     img = exif.Image(filepath)
-    tags = {'has_gps': False, 'camera': None}
+    tags = {'has_gps': False, 'camera': None,
+            'width': width, 'height': height}
     if not img.has_exif:
         return tags
     tags['capture_date'] = _parse_exif_datetime(
@@ -247,10 +361,12 @@ def _read_pil_tags(filepath):
     register_heif_opener()
     with PIL.Image.open(filepath) as image:
         image.load()
+        width, height = image.size
         exif_data = image.getexif()
         text_chunks = dict(getattr(image, 'text', {}) or {})
 
-    tags = {'has_gps': False, 'camera': None}
+    tags = {'has_gps': False, 'camera': None,
+            'width': width, 'height': height}
     exif_ifd = {}
     gps_ifd = {}
     try:
@@ -295,7 +411,11 @@ def _read_video_tags(filepath):
         stream_tags.update(stream.get('tags') or {})
     all_tags = {**stream_tags, **fmt_tags}
 
-    tags = {'has_gps': False, 'camera': None}
+    video_stream = next(s for s in streams
+                        if s.get('codec_type') == 'video')
+    tags = {'has_gps': False, 'camera': None,
+            'width': video_stream.get('width'),
+            'height': video_stream.get('height')}
     for key, source in (('com.apple.quicktime.creationdate', 'quicktime'),
                         ('creation_time', 'creation_time')):
         parsed = _parse_iso_datetime(all_tags.get(key))
@@ -320,6 +440,41 @@ def _read_tags(assessment):
     if assessment.ext in ('heic', 'png'):
         return _read_pil_tags(assessment.filepath)
     return _read_video_tags(assessment.filepath)
+
+
+def _assess_metadata_form(assessment, capture, modified):
+    """Profile the form this file's metadata arrived in.
+
+    Evidence-based and deliberately conservative: anything matching no
+    known form stays ``unknown_form``. Save-time evidence (a matched
+    filename pattern, or an embedded date that coincides with the
+    file's save/copy times) wins over other forms, because it changes
+    what the timestamp means.
+    """
+    if assessment.form_evidence or 'save_time_stamped' in assessment.reasons:
+        assessment.metadata_form = FORM_SAVE_TIME_STAMPED
+        return
+    if capture and assessment.camera and assessment.has_gps \
+            and assessment.width and assessment.height:
+        assessment.metadata_form = FORM_FULL_CAPTURE
+        return
+    screen_shaped = bool(
+        assessment.width and assessment.height
+        and max(assessment.width, assessment.height)
+        / min(assessment.width, assessment.height) >= _SCREEN_ASPECT_MIN)
+    if not assessment.camera and assessment.media_type == 'picture' and (
+            assessment.ext == 'png' or screen_shaped
+            or assessment.filename.lower().startswith('screenshot')):
+        assessment.metadata_form = FORM_SCREENSHOT_LIKE
+        return
+    if not capture and not modified and not assessment.camera \
+            and not assessment.has_gps:
+        assessment.metadata_form = FORM_STRIPPED
+        return
+    if capture or modified or assessment.camera or assessment.has_gps:
+        assessment.metadata_form = FORM_PARTIAL
+        return
+    assessment.metadata_form = FORM_UNKNOWN
 
 
 def _classify_one(filepath, now):
@@ -361,7 +516,18 @@ def _classify_one(filepath, now):
     modified = tags.get('modified_date')
     assessment.has_gps = bool(tags.get('has_gps'))
     assessment.camera = tags.get('camera')
+    assessment.width = tags.get('width')
+    assessment.height = tags.get('height')
     assessment.embedded_date = capture or modified
+
+    pattern, download_date = match_save_time_evidence(filepath)
+    if pattern:
+        assessment.form_evidence = pattern['name']
+        assessment.download_date = download_date
+        # Save-time evidence: the timestamp is a save/download time,
+        # not capture time, so never let the file into the safe lane
+        # on the strength of it.
+        assessment.add_reason(pattern['reason_code'])
 
     if capture:
         assessment.date_source = tags.get('date_source', 'embedded')
@@ -372,7 +538,13 @@ def _classify_one(filepath, now):
         assessment.add_reason('no_embedded_date')
         if ext == 'png':
             assessment.add_reason('png_no_date')
-        assessment.date_source = 'filename' if assessment.filename_date else 'ctime'
+        if assessment.filename_date:
+            assessment.date_source = 'filename'
+        elif assessment.download_date:
+            # Grouping date only; explicitly a save time, not capture.
+            assessment.date_source = 'save_time'
+        else:
+            assessment.date_source = 'ctime'
 
     embedded = assessment.embedded_date
     if embedded:
@@ -399,8 +571,19 @@ def _classify_one(filepath, now):
             assessment.add_reason('no_camera_fingerprint')
         if not assessment.has_gps:
             assessment.add_reason('no_gps')
+        if not assessment.camera and not assessment.has_gps \
+                and not assessment.form_evidence:
+            # Generic save-time stamp: embedded date coincides with the
+            # file's own save/copy times and nothing ties it to a camera.
+            save_times = [t for t in (assessment.ctime, assessment.mtime)
+                          if t]
+            if save_times and min(abs(embedded - t) for t in save_times) \
+                    <= _SAVED_DATE_WINDOW:
+                assessment.add_reason('save_time_stamped')
 
-    assessment.best_date = embedded or assessment.filename_date or assessment.ctime
+    _assess_metadata_form(assessment, capture, modified)
+    assessment.best_date = (embedded or assessment.filename_date
+                            or assessment.download_date or assessment.ctime)
     return assessment
 
 
@@ -505,6 +688,16 @@ def summarize(assessments, dot_underscore=0, duplicate_groups=None):
             if len(entry['examples']) < 3:
                 entry['examples'].append(assessment.filename)
 
+    by_form = {}
+    for form in FORMS:
+        members = [a for a in assessments if a.metadata_form == form]
+        by_form[form] = {
+            'count': len(members),
+            'examples': [a.filename for a in members[:3]],
+            'lanes': {lane: sum(1 for a in members if a.lane == lane)
+                      for lane in ('safe', 'needs-review', 'problem')},
+        }
+
     by_month = Counter(
         a.best_date.strftime('%Y-%m') if a.best_date else 'unknown'
         for a in assessments)
@@ -522,6 +715,7 @@ def summarize(assessments, dot_underscore=0, duplicate_groups=None):
                   for lane in ('safe', 'needs-review', 'problem')},
         'reasons': dict(sorted(reasons.items(),
                                key=lambda item: -item[1]['count'])),
+        'by_form': by_form,
         'by_month': dict(sorted(by_month.items())),
         'by_ext': dict(sorted(by_ext.items(), key=lambda item: -item[1])),
         'with_gps': sum(1 for a in media if a.has_gps),
@@ -592,6 +786,13 @@ class BacklogTriage:
                 examples = ', '.join(entry['examples'])
                 print(f"  {code}: {entry['count']} "
                       f"({REASON_LABELS.get(code, code)}) e.g. {examples}")
+        print('Metadata forms (form metadata arrived in, not source):')
+        for form, entry in s['by_form'].items():
+            if not entry['count']:
+                continue
+            examples = ', '.join(entry['examples'])
+            print(f"  {form}: {entry['count']} "
+                  f"({FORM_LABELS[form]}) e.g. {examples}")
         if s['by_month']:
             print('By month (best-available date): '
                   + ', '.join(f"{m}={c}" for m, c in s['by_month'].items()))
@@ -653,6 +854,32 @@ class BacklogTriage:
                      'items': [],
                      'html': glance + f'<div class="bars">{lane_bars}</div>'
                      + tier_line}]
+
+        form_levels = {FORM_FULL_CAPTURE: 'good', FORM_PARTIAL: 'ok',
+                       FORM_STRIPPED: 'low', FORM_SAVE_TIME_STAMPED: 'low',
+                       FORM_SCREENSHOT_LIKE: 'ok', FORM_UNKNOWN: 'low'}
+        form_bars = ''.join(
+            self._bar_html(f"{form} ({entry['count']})",
+                           entry['count'], total,
+                           level=form_levels[form])
+            for form, entry in s['by_form'].items() if entry['count'])
+        form_lines = [
+            '<p class="dash-sub">The form each file\'s metadata arrived '
+            'in — not where it came from. Filename patterns (e.g. '
+            'WeChat mmexport) are evidence for the save-time-stamped '
+            'form, not a source claim.</p>']
+        for form, entry in s['by_form'].items():
+            if not entry['count']:
+                continue
+            examples = ', '.join(html.escape(e) for e in entry['examples'])
+            form_lines.append(
+                f'<p class="dash-sub"><strong>{html.escape(form)}</strong> '
+                f'× {entry["count"]} — {html.escape(FORM_LABELS[form])}. '
+                f'e.g. {examples}</p>')
+        sections.append({
+            'heading': 'Metadata forms', 'note': '', 'items': [],
+            'html': f'<div class="bars">{form_bars}</div>'
+                    + ''.join(form_lines)})
 
         if s['reasons']:
             lines = []

@@ -363,7 +363,8 @@ def main(argv=None):
 
     triage_report_parser = triage_sub.add_parser(
         'report',
-        help='Read-only backlog preflight: date-confidence lanes + dashboard page.')
+        help='Read-only backlog preflight: date-confidence lanes, '
+             'metadata-form distribution + dashboard page.')
     triage_report_parser.add_argument(
         '--directory',
         help="Directory to scan (defaults to the whole 'new/' directory).")
