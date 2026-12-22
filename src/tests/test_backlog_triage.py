@@ -9,8 +9,8 @@ from pillow_heif import register_heif_opener
 
 from src.classes.workflows import BacklogTriage as bt
 from src.classes.workflows.BacklogTriage import (
-    BacklogTriage, FileAssessment, classify_directory, parse_filename_date,
-    summarize)
+    BacklogTriage, FileAssessment, classify_directory,
+    match_save_time_evidence, parse_filename_date, summarize)
 
 NOW = datetime(2026, 12, 21, 12, 0, 0)
 
@@ -170,6 +170,101 @@ class TestTiers:
         assert by_name['IMG_1006.jpg'].tier == bt.TIER_SUSPECT
 
 
+class TestMetadataForms:
+    """Forms describe how metadata arrived, not where a file came from."""
+
+    def test_full_embedded_capture_form(self, tmp_path):
+        _jpeg(tmp_path / 'IMG_1101.jpg', original='2026:10:05 14:30:00',
+              make='Apple', model='iPhone 15', gps=True)
+        by_name, _ = _classify(tmp_path)
+        assert by_name['IMG_1101.jpg'].metadata_form == \
+            bt.FORM_FULL_CAPTURE
+
+    def test_partial_embedded_form(self, tmp_path):
+        _jpeg(tmp_path / 'IMG_1102.jpg', original='2026:10:05 14:30:00')
+        by_name, _ = _classify(tmp_path)
+        a = by_name['IMG_1102.jpg']
+        assert a.metadata_form == bt.FORM_PARTIAL
+        assert a.lane == 'safe'
+
+    def test_stripped_form(self, tmp_path):
+        _jpeg(tmp_path / 'IMG_1103.jpg')
+        by_name, _ = _classify(tmp_path)
+        assert by_name['IMG_1103.jpg'].metadata_form == bt.FORM_STRIPPED
+
+    def test_screenshot_like_forms(self, tmp_path):
+        Image.new('RGB', (16, 16)).save(
+            tmp_path / 'Screenshot_20261001_120000.png')
+        Image.new('RGB', (100, 220)).save(tmp_path / 'tall.jpg')
+        by_name, _ = _classify(tmp_path)
+        assert by_name['Screenshot_20261001_120000.png'].metadata_form == \
+            bt.FORM_SCREENSHOT_LIKE
+        assert by_name['tall.jpg'].metadata_form == bt.FORM_SCREENSHOT_LIKE
+
+    def test_unknown_form_for_problem_files(self, tmp_path):
+        (tmp_path / 'broken.jpg').write_bytes(b'not a jpeg' * 10)
+        (tmp_path / 'notes.txt').write_text('hello')
+        by_name, _ = _classify(tmp_path)
+        assert by_name['broken.jpg'].metadata_form == bt.FORM_UNKNOWN
+        assert by_name['notes.txt'].metadata_form == bt.FORM_UNKNOWN
+
+    def test_wechat_mmexport_epoch_is_save_time_not_capture(self, tmp_path):
+        saved = datetime(2026, 12, 20, 15, 0, 0)
+        epoch_ms = int(saved.timestamp() * 1000)
+        _jpeg(tmp_path / f'mmexport{epoch_ms}.jpg')
+        by_name, _ = _classify(tmp_path)
+        a = by_name[f'mmexport{epoch_ms}.jpg']
+        assert a.metadata_form == bt.FORM_SAVE_TIME_STAMPED
+        assert a.form_evidence == 'wechat_mmexport'
+        assert a.download_date == saved
+        assert a.date_source == 'save_time'
+        assert 'save_time_stamped' in a.reasons
+        assert a.tier == bt.TIER_SUSPECT
+        assert a.lane == 'needs-review'
+
+    def test_wechat_name_never_safe_even_with_full_metadata(self, tmp_path):
+        epoch_ms = int(datetime(2026, 12, 20, 15, 0, 0).timestamp() * 1000)
+        _jpeg(tmp_path / f'mmexport{epoch_ms}.jpg',
+              original='2026:12:20 15:00:00', make='Apple',
+              model='iPhone 15', gps=True)
+        by_name, _ = _classify(tmp_path)
+        a = by_name[f'mmexport{epoch_ms}.jpg']
+        assert a.metadata_form == bt.FORM_SAVE_TIME_STAMPED
+        assert a.lane == 'needs-review'
+
+    def test_wx_camera_and_micromsg_evidence(self, tmp_path):
+        _jpeg(tmp_path / 'wx_camera_123456.jpg')
+        subdir = tmp_path / 'microMsg'
+        subdir.mkdir()
+        _jpeg(subdir / 'photo.jpg', color=(1, 1, 1))
+        by_name, _ = _classify(tmp_path)
+        assert by_name['wx_camera_123456.jpg'].metadata_form == \
+            bt.FORM_SAVE_TIME_STAMPED
+        assert by_name['photo.jpg'].metadata_form == \
+            bt.FORM_SAVE_TIME_STAMPED
+        assert by_name['photo.jpg'].lane == 'needs-review'
+
+    def test_generic_save_time_stamp(self, tmp_path):
+        # Embedded date coincides with file save time, no camera/GPS:
+        # a save-time stamp, not a capture time.
+        path = _jpeg(tmp_path / 'saved.jpg',
+                     original='2026:12:20 15:00:00')
+        stamp = datetime(2026, 12, 20, 15, 0, 0).timestamp()
+        os.utime(path, (stamp, stamp))
+        by_name, _ = _classify(tmp_path)
+        a = by_name['saved.jpg']
+        assert 'save_time_stamped' in a.reasons
+        assert a.metadata_form == bt.FORM_SAVE_TIME_STAMPED
+        assert a.lane == 'needs-review'
+
+    def test_match_save_time_evidence(self):
+        pattern, download = match_save_time_evidence(
+            '/new/mmexport1766000000000.jpg')
+        assert pattern['name'] == 'wechat_mmexport'
+        assert download == datetime.fromtimestamp(1766000000)
+        assert match_save_time_evidence('/new/IMG_1234.jpg') == (None, None)
+
+
 class TestProblems:
     def test_corrupt_zero_byte_and_unsupported(self, tmp_path):
         (tmp_path / 'broken.jpg').write_bytes(b'not a jpeg at all' * 10)
@@ -302,6 +397,15 @@ class TestSummaryAndReport:
         assert s['by_month']['2026-11'] == 3
         assert s['reasons']['no_embedded_date']['count'] == 2
         assert s['with_gps'] == 3
+        # Metadata-form distribution: duplicate pair + 5001 are full
+        # capture form, no-EXIF is stripped, PNG is screenshot-like,
+        # corrupt/unsupported are unknown form.
+        assert s['by_form'][bt.FORM_FULL_CAPTURE]['count'] == 3
+        assert s['by_form'][bt.FORM_STRIPPED]['count'] == 1
+        assert s['by_form'][bt.FORM_SCREENSHOT_LIKE]['count'] == 1
+        assert s['by_form'][bt.FORM_UNKNOWN]['count'] == 2
+        assert s['by_form'][bt.FORM_SAVE_TIME_STAMPED]['count'] == 0
+        assert s['by_form'][bt.FORM_FULL_CAPTURE]['lanes']['safe'] == 3
 
     def test_report_builds_page_and_moves_nothing(self, tmp_root, capsys):
         backlog = self._seed_backlog(tmp_root / 'new')
@@ -314,10 +418,14 @@ class TestSummaryAndReport:
         assert 'Backlog Preflight' in page_html
         assert 'Safe lane' in page_html
         assert 'no_embedded_date' in page_html
+        assert 'Metadata forms' in page_html
+        assert 'full_embedded_capture' in page_html
         index_html = (tmp_root / 'review' / 'index.html').read_text()
         assert 'Backlog' in index_html
         out = capsys.readouterr().out
         assert 'needs-review (suspect)' in out
+        assert 'Metadata forms' in out
+        assert 'full_embedded_capture: 3' in out
 
     def test_report_missing_directory(self, tmp_root, capsys):
         assert BacklogTriage(
