@@ -13,3 +13,4 @@ scikit-learn
 opencv-python-headless
 reverse_geocoder
 pycountry
+numpy
