@@ -56,7 +56,7 @@ from prettytable import PrettyTable
 
 from src import constants, helper
 from src.classes.workflows.GallerySite import GallerySite
-from src.classes.workflows.LibraryStats import LibraryStats, _human_size
+from src.classes.workflows.LibraryStats import _human_size
 
 TIER_TRUSTED = 'trusted'
 TIER_PROBABLY_FINE = 'probably-fine'
@@ -139,6 +139,90 @@ FORM_LABELS = {
     FORM_SCREENSHOT_LIKE: 'Screenshot-like (PNG / screen dimensions, '
                           'no camera fingerprint)',
     FORM_UNKNOWN: 'Unknown form',
+}
+
+# Dashboard display copy: plain-English titles/descriptions/actions for
+# the HTML report. Presentation only -- tiers, lanes, reason codes, and
+# forms above are unchanged.
+FORM_TITLES = {
+    FORM_FULL_CAPTURE: 'Full capture metadata',
+    FORM_PARTIAL: 'Partial embedded metadata',
+    FORM_STRIPPED: 'Stripped metadata',
+    FORM_SAVE_TIME_STAMPED: 'Save-time stamped',
+    FORM_SCREENSHOT_LIKE: 'Screenshot-like',
+    FORM_UNKNOWN: 'Unknown form',
+}
+
+FORM_DESCRIPTIONS = {
+    FORM_FULL_CAPTURE: 'Capture date, camera, GPS, and dimensions all '
+                       'embedded — date can be trusted.',
+    FORM_PARTIAL: 'Some capture metadata embedded, some missing.',
+    FORM_STRIPPED: 'No capture date, camera, or GPS survived — '
+                   'nothing to date the file by.',
+    FORM_SAVE_TIME_STAMPED: 'The only timestamp is when the file was '
+                            'saved/downloaded, not when it was taken.',
+    FORM_SCREENSHOT_LIKE: 'PNG or screen-sized image with no camera '
+                          'fingerprint.',
+    FORM_UNKNOWN: 'Evidence matches no known metadata form.',
+}
+
+REASON_TITLES = {
+    'zero_byte': 'Zero-byte files',
+    'unsupported_extension': 'Unsupported file types',
+    'unreadable': 'Unreadable / corrupt files',
+    'no_embedded_date': 'No capture date embedded',
+    'png_no_date': 'PNGs with no embedded date',
+    'future_date': 'Date is in the future',
+    'epoch_date': 'Placeholder / epoch date',
+    'midnight_timestamp': 'Date-only (midnight) timestamp',
+    'filename_date_mismatch': 'Filename date disagrees with embedded date',
+    'capture_after_mtime': 'Capture date after file modification',
+    'modified_before_capture': 'Modified date before capture date',
+    'copy_day_cluster': 'Bulk-copy timestamp cluster',
+    'save_time_stamped': 'Save/download timestamp, not capture time',
+    'modified_date_only': 'Only a modified date embedded',
+    'exif_modified_gap': 'Modified long after capture (edited?)',
+    'no_camera_fingerprint': 'No camera make/model',
+    'no_gps': 'No GPS coordinates',
+    'sequence_break': 'Sequence-number order disagrees with dates',
+}
+
+REASON_ACTIONS = {
+    'zero_byte': 'Re-copy from the source or delete — there is no '
+                 'image data to ingest.',
+    'unsupported_extension': 'Move out of the backlog or convert to a '
+                             'supported format first.',
+    'unreadable': 'Re-copy from the source; exclude until the file '
+                  'parses cleanly.',
+    'no_embedded_date': 'Eyeball and assign a date (assign-date) before '
+                        'ingest, or ingest would file these under '
+                        'copy day.',
+    'png_no_date': 'Assign a date manually if keeping; screenshots '
+                   'often only need month-level accuracy.',
+    'future_date': 'Check the real date and assign it manually — the '
+                   'embedded stamp cannot be right.',
+    'epoch_date': 'Treat as undated: assign a date manually.',
+    'midnight_timestamp': 'Day may be right, time is a placeholder — '
+                          'confirm the day before ingest.',
+    'filename_date_mismatch': 'Decide which date is real; the two '
+                              'signals disagree.',
+    'capture_after_mtime': 'Inspect before ingest — one of the '
+                           'timestamps is wrong.',
+    'modified_before_capture': 'Inspect before ingest — the embedded '
+                               'dates contradict each other.',
+    'copy_day_cluster': 'These arrived in a bulk copy with no embedded '
+                        'date — assign dates by session.',
+    'save_time_stamped': 'Date shown is when the file was saved, not '
+                         'taken — assign the real date by session.',
+    'modified_date_only': 'No action needed; ingest dates these by '
+                          'their modified stamp.',
+    'exif_modified_gap': 'No action needed; likely edited after '
+                         'capture, capture date still trusted.',
+    'no_camera_fingerprint': 'No action needed; date is embedded but '
+                             'camera info is missing.',
+    'no_gps': 'No action needed; location enrichment will skip these.',
+    'sequence_break': 'Worth a glance — may be received/edited files '
+                      'mixed into a camera sequence.',
 }
 
 # Filename-embedded dates, most specific first. Each captures YYYYMMDD and
@@ -813,6 +897,14 @@ class BacklogTriage:
     # ------------------------------------------------------------------
 
     @staticmethod
+    def _pct(part, whole):
+        return 100 * part / whole if whole else 0.0
+
+    @classmethod
+    def _pct_text(cls, part, whole):
+        return f'{cls._pct(part, whole):.0f}%' if whole else '—'
+
+    @staticmethod
     def _bar_html(label, part, whole, level=None, value_text=None):
         pct = 100 * part / whole if whole else 0.0
         if level is None:
@@ -825,104 +917,261 @@ class BacklogTriage:
                 f'style="width:{pct:.0f}%"></span></span>'
                 f'<span class="bar-pct">{value_text}</span></div>')
 
-    def _sections(self, s):
-        total = s['files']
-        glance = LibraryStats._cards_html([
-            (f"{total:,}", 'Files'),
-            (f"{s['pictures']:,}", 'Photos'),
-            (f"{s['videos']:,}", 'Videos'),
-            (_human_size(s['bytes']), 'Storage'),
-            (f"{s['lanes']['safe']:,}", 'Safe lane'),
-            (f"{s['lanes']['needs-review']:,}", 'Needs review'),
-            (f"{s['lanes']['problem']:,}", 'Problem'),
-        ])
-        lane_bars = ''.join([
-            self._bar_html(f"Safe ({s['lanes']['safe']})",
-                           s['lanes']['safe'], total, level='good'),
-            self._bar_html(f"Needs review ({s['lanes']['needs-review']})",
-                           s['lanes']['needs-review'], total, level='ok'),
-            self._bar_html(f"Problem ({s['lanes']['problem']})",
-                           s['lanes']['problem'], total, level='low'),
-        ])
-        tiers = s['tiers']
-        tier_line = (f'<p class="dash-sub">{tiers[TIER_TRUSTED]} trusted · '
-                     f'{tiers[TIER_PROBABLY_FINE]} probably-fine · '
-                     f'{tiers[TIER_SUSPECT]} suspect · '
-                     f'{tiers[TIER_PROBLEM]} problem — read-only scan of '
-                     f'{html.escape(self.directory)}, nothing moved.</p>')
-        sections = [{'heading': 'Backlog at a glance', 'note': '',
-                     'items': [],
-                     'html': glance + f'<div class="bars">{lane_bars}</div>'
-                     + tier_line}]
+    # -- Section 1: verdict + lanes ------------------------------------
 
+    def _verdict_html(self, s):
+        total = s['files']
+        lanes = s['lanes']
+        if not total:
+            verdict = ('<p class="verdict">Backlog is empty — '
+                       'nothing to triage.</p>')
+        elif lanes['needs-review'] == 0 and lanes['problem'] == 0:
+            verdict = (f'<p class="verdict">{total:,} file(s), '
+                       f'<span class="v-good">all safe to ingest</span>'
+                       f'.</p>')
+        else:
+            verdict = (
+                f'<p class="verdict">{total:,} files · '
+                f'<span class="v-good">{self._pct_text(lanes["safe"], total)} '
+                f'safe to ingest</span> · '
+                f'<span class="v-ok">{lanes["needs-review"]:,} need '
+                f'review</span> · '
+                f'<span class="v-low">{lanes["problem"]:,} '
+                f'problem(s)</span></p>')
+        tiers = s['tiers']
+        sub = (f'<p class="verdict-sub">Read-only scan of '
+               f'{html.escape(self.directory)} — nothing moved. '
+               f'{tiers[TIER_TRUSTED]:,} trusted · '
+               f'{tiers[TIER_PROBABLY_FINE]:,} probably-fine · '
+               f'{tiers[TIER_SUSPECT]:,} suspect · '
+               f'{tiers[TIER_PROBLEM]:,} problem.</p>')
+
+        lane_defs = [
+            ('safe', 'good', 'Safe lane',
+             'Embedded capture date trusted — ready for ingest.'),
+            ('needs-review', 'ok', 'Needs review',
+             'Date not trusted — eyeball / assign a date before ingest.'),
+            ('problem', 'low', 'Problem',
+             'Corrupt, empty, or unsupported — fix or exclude first.'),
+        ]
+        segments = ''.join(
+            f'<span class="lane-seg {level}" '
+            f'style="width:{self._pct(lanes[lane], total):.1f}%" '
+            f'title="{name}: {lanes[lane]:,}"></span>'
+            for lane, level, name, _ in lane_defs if lanes[lane])
+        stack = (f'<div class="lane-stack" role="img" '
+                 f'aria-label="Lane proportions">{segments}</div>'
+                 if total else '')
+        legend = ''.join(
+            f'<span><span class="dot {level}"></span>{name} '
+            f'{lanes[lane]:,} ({self._pct_text(lanes[lane], total)})</span>'
+            for lane, level, name, _ in lane_defs)
+        cards = ''.join(
+            f'<div class="lane-card {level}'
+            f'{" empty" if not lanes[lane] else ""}">'
+            f'<div class="lane-count">{lanes[lane]:,}</div>'
+            f'<div class="lane-name">{name}'
+            f'<span class="lane-pct">'
+            f'{self._pct_text(lanes[lane], total)}</span></div>'
+            f'<div class="lane-action">{action}</div></div>'
+            for lane, level, name, action in lane_defs)
+        strip = (
+            f'<div class="context-strip">'
+            f'<span><strong>{s["pictures"]:,}</strong> photos</span>'
+            f'<span><strong>{s["videos"]:,}</strong> videos</span>'
+            f'<span><strong>{_human_size(s["bytes"])}</strong> total</span>'
+            f'<span><strong>{s["with_gps"]:,}/{s["media_files"]:,}</strong> '
+            f'with GPS</span>'
+            f'<span><strong>{s["live_photo_movies"]:,}</strong> '
+            f'Live Photo movies</span>'
+            f'<span><strong>{s["duplicate_groups"]:,}</strong> '
+            f'exact-duplicate group(s)</span></div>')
+        return (verdict + sub + stack
+                + f'<div class="lane-legend">{legend}</div>'
+                + f'<div class="lane-cards">{cards}</div>' + strip)
+
+    # -- Section 2: needs your attention --------------------------------
+
+    def _attention_html(self, s):
+        total = s['files']
+        groups = [
+            (TIER_PROBLEM, 'low',
+             'Problems — cannot ingest as-is',
+             'No problem files. Nothing corrupt, empty, or unsupported.'),
+            (TIER_SUSPECT, 'ok',
+             'Date not trusted — review before ingest',
+             'No suspect dates. Every file carries a trustworthy '
+             'capture date.'),
+            (TIER_PROBABLY_FINE, 'muted',
+             'Minor gaps — safe lane, for your awareness',
+             'No minor metadata gaps flagged.'),
+        ]
+        parts = ['<p class="dash-sub">Ranked by count within each '
+                 'group. Counts overlap — one file can carry several '
+                 'flags.</p>']
+        for tier, level, title, empty_text in groups:
+            rows = [(code, entry) for code, entry in s['reasons'].items()
+                    if REASON_TIERS.get(code) == tier]
+            rows.sort(key=lambda item: -item[1]['count'])
+            parts.append(
+                f'<h3 class="attention-group-title {level}">{title}</h3>')
+            if not rows:
+                parts.append(f'<div class="empty-note"><strong>✓</strong> '
+                             f'{empty_text}</div>')
+                continue
+            rendered = []
+            for code, entry in rows:
+                examples = ' · '.join(html.escape(e)
+                                       for e in entry['examples'])
+                rendered.append(
+                    f'<div class="attention-row {level}">'
+                    f'<div><div class="attention-count">'
+                    f'{entry["count"]:,}</div>'
+                    f'<div class="attention-share">'
+                    f'{self._pct_text(entry["count"], total)} of files'
+                    f'</div></div>'
+                    f'<div><div class="attention-title">'
+                    f'{html.escape(REASON_TITLES.get(code, code))}'
+                    f'<span class="reason-code">{html.escape(code)}</span>'
+                    f'</div>'
+                    f'<div class="attention-desc">'
+                    f'{html.escape(REASON_LABELS.get(code, code))}.</div>'
+                    f'<div class="attention-action">'
+                    f'{html.escape(REASON_ACTIONS.get(code, ""))}</div>'
+                    f'<div class="examples" title="{examples}">'
+                    f'e.g. {examples}</div>'
+                    f'</div></div>')
+            parts.append(f'<div class="attention-list">'
+                         f'{"".join(rendered)}</div>')
+        return ''.join(parts)
+
+    # -- Section 3: metadata forms ---------------------------------------
+
+    def _forms_html(self, s):
+        total = s['files']
         form_levels = {FORM_FULL_CAPTURE: 'good', FORM_PARTIAL: 'ok',
                        FORM_STRIPPED: 'low', FORM_SAVE_TIME_STAMPED: 'low',
                        FORM_SCREENSHOT_LIKE: 'ok', FORM_UNKNOWN: 'low'}
-        form_bars = ''.join(
-            self._bar_html(f"{form} ({entry['count']})",
-                           entry['count'], total,
-                           level=form_levels[form])
-            for form, entry in s['by_form'].items() if entry['count'])
-        form_lines = [
-            '<p class="dash-sub">The form each file\'s metadata arrived '
-            'in — not where it came from. Filename patterns (e.g. '
-            'WeChat mmexport) are evidence for the save-time-stamped '
-            'form, not a source claim.</p>']
-        for form, entry in s['by_form'].items():
-            if not entry['count']:
-                continue
-            examples = ', '.join(html.escape(e) for e in entry['examples'])
-            form_lines.append(
-                f'<p class="dash-sub"><strong>{html.escape(form)}</strong> '
-                f'× {entry["count"]} — {html.escape(FORM_LABELS[form])}. '
-                f'e.g. {examples}</p>')
-        sections.append({
-            'heading': 'Metadata forms', 'note': '', 'items': [],
-            'html': f'<div class="bars">{form_bars}</div>'
-                    + ''.join(form_lines)})
+        ordered = sorted(s['by_form'].items(),
+                         key=lambda item: -item[1]['count'])
+        cards = []
+        for form, entry in ordered:
+            split = ' · '.join(
+                f'<span class="dot {level}"></span>{entry["lanes"][lane]:,} '
+                f'{label}'
+                for lane, level, label in
+                (('safe', 'good', 'safe'),
+                 ('needs-review', 'ok', 'review'),
+                 ('problem', 'low', 'problem'))
+                if entry['lanes'][lane]) or '—'
+            examples = ' · '.join(html.escape(e) for e in entry['examples'])
+            pct = self._pct(entry['count'], total)
+            cards.append(
+                f'<div class="form-card {form_levels[form]}'
+                f'{" zero" if not entry["count"] else ""}">'
+                f'<div class="form-card-head">'
+                f'<span class="form-card-title">'
+                f'{html.escape(FORM_TITLES[form])}</span>'
+                f'<span class="form-card-count">{entry["count"]:,} · '
+                f'{self._pct_text(entry["count"], total)}</span></div>'
+                f'<span class="bar-label-code">{html.escape(form)}</span>'
+                f'<span class="bar-track"><span class="bar-fill '
+                f'{form_levels[form]}" style="width:{pct:.0f}%"></span>'
+                f'</span>'
+                f'<div class="form-card-desc">'
+                f'{html.escape(FORM_DESCRIPTIONS[form])}</div>'
+                f'<div class="form-card-split">{split}</div>'
+                + (f'<div class="examples">e.g. {examples}</div>'
+                   if examples else '')
+                + '</div>')
+        intro = ('<p class="dash-sub">The form each file\'s metadata '
+                 'arrived in — not where it came from. Filename patterns '
+                 '(e.g. WeChat mmexport) are evidence for the '
+                 'save-time-stamped form, not a source claim. Dots show '
+                 'how each form splits across lanes.</p>')
+        return intro + f'<div class="form-grid">{"".join(cards)}</div>'
 
-        if s['reasons']:
-            lines = []
-            for code, entry in s['reasons'].items():
-                examples = ', '.join(html.escape(e) for e in entry['examples'])
-                lines.append(
-                    f'<p class="dash-sub"><strong>{html.escape(code)}</strong> '
-                    f'× {entry["count"]} — '
-                    f'{html.escape(REASON_LABELS.get(code, code))}. '
-                    f'e.g. {examples}</p>')
-            sections.append({'heading': 'Why files are flagged', 'note': '',
-                             'items': [], 'html': ''.join(lines)})
+    # -- Section 4: context ----------------------------------------------
 
+    def _context_html(self, s):
+        cards = []
         if s['by_month']:
             peak = max(s['by_month'].values())
             bars = ''.join(
                 self._bar_html(month, count, peak, level='',
-                               value_text=str(count))
+                               value_text=f'{count:,}')
                 for month, count in s['by_month'].items())
-            sections.append({
-                'heading': 'By month (best-available date)', 'note': '',
-                'items': [],
-                'html': '<p class="dash-sub">Embedded date where present, '
-                        'else filename date, else copy-day ctime.</p>'
-                        f'<div class="bars">{bars}</div>'})
-
-        detail_lines = [
-            'By extension: ' + ', '.join(
-                f'{ext}={count}' for ext, count in s['by_ext'].items()),
-            f"GPS embedded: {s['with_gps']}/{s['media_files']} media files",
-            f"Live Photo movies: {s['live_photo_movies']}",
-            f"Dot-underscore (AppleDouble) files: {s['dot_underscore']}",
-            f"Exact duplicates within backlog: {s['duplicate_groups']} "
-            f"group(s), {s['duplicate_files']} file(s) — count only, "
-            f"no action taken",
+            cards.append(
+                '<div class="context-card"><h3>By month '
+                '(best-available date)</h3>'
+                '<p class="dash-sub">Embedded date where present, else '
+                'filename date, else copy-day ctime — suspect files '
+                'may sit in the wrong month.</p>'
+                f'<div class="bars">{bars}</div></div>')
+        if s['by_ext']:
+            peak = max(s['by_ext'].values())
+            bars = ''.join(
+                self._bar_html(ext, count, peak, level='',
+                               value_text=f'{count:,}')
+                for ext, count in s['by_ext'].items())
+            cards.append(
+                '<div class="context-card"><h3>By extension</h3>'
+                f'<div class="bars">{bars}</div></div>')
+        facts = [
+            ('GPS embedded',
+             f'{s["with_gps"]:,} / {s["media_files"]:,} media '
+             f'({self._pct_text(s["with_gps"], s["media_files"])})'),
+            ('Live Photo movies', f'{s["live_photo_movies"]:,}'),
+            ('Exact duplicates in backlog',
+             f'{s["duplicate_groups"]:,} group(s), '
+             f'{s["duplicate_files"]:,} file(s) — count only'),
+            ('Dot-underscore (AppleDouble)', f'{s["dot_underscore"]:,}'),
+            ('Unsupported files', f'{len(s["unsupported"]):,}'),
+            ('Total size', _human_size(s['bytes'])),
         ]
+        fact_rows = ''.join(
+            f'<div class="kv-row"><span class="kv-label">{label}</span>'
+            f'<span class="kv-value">{value}</span></div>'
+            for label, value in facts)
+        cards.append('<div class="context-card"><h3>Other signals</h3>'
+                     f'{fact_rows}</div>')
+        return f'<div class="context-grid">{"".join(cards)}</div>'
+
+    # -- Section 5: details (collapsible) ---------------------------------
+
+    def _details_html(self, s):
+        tiers = s['tiers']
+        parts = [
+            f'<p class="dash-sub">Scanned directory: '
+            f'{html.escape(self.directory)} (read-only, nothing moved). '
+            f'Tiers: {tiers[TIER_TRUSTED]:,} trusted · '
+            f'{tiers[TIER_PROBABLY_FINE]:,} probably-fine · '
+            f'{tiers[TIER_SUSPECT]:,} suspect · '
+            f'{tiers[TIER_PROBLEM]:,} problem. Safe lane = trusted + '
+            f'probably-fine; needs-review = suspect.</p>']
         if s['unsupported']:
-            shown = ', '.join(html.escape(name)
-                              for name in s['unsupported'][:20])
-            detail_lines.append('Unsupported files: ' + shown
-                                + (' …' if len(s['unsupported']) > 20 else ''))
-        sections.append({
-            'heading': 'Details', 'note': '', 'items': [],
-            'html': ''.join(f'<p class="dash-sub">{line}</p>'
-                            for line in detail_lines)})
-        return sections
+            shown = s['unsupported'][:50]
+            names = ' · '.join(html.escape(name) for name in shown)
+            more = (f' … and {len(s["unsupported"]) - len(shown):,} more'
+                    if len(s['unsupported']) > len(shown) else '')
+            parts.append(
+                f'<p class="dash-sub">Unsupported files '
+                f'({len(s["unsupported"]):,}):</p>'
+                f'<p class="filename-list">{names}{more}</p>')
+        return ('<details class="dash-details">'
+                '<summary>Scan details &amp; definitions</summary>'
+                + ''.join(parts) + '</details>')
+
+    def _sections(self, s):
+        return [
+            {'heading': 'Current state', 'note': '', 'items': [],
+             'html': self._verdict_html(s)},
+            {'heading': 'Needs your attention', 'note': '', 'items': [],
+             'html': self._attention_html(s)},
+            {'heading': 'Metadata forms', 'note': '', 'items': [],
+             'html': self._forms_html(s)},
+            {'heading': 'Context', 'note': '', 'items': [],
+             'html': self._context_html(s)},
+            {'heading': 'Details', 'note': '', 'items': [],
+             'html': self._details_html(s)},
+        ]
