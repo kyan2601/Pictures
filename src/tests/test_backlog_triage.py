@@ -438,3 +438,129 @@ class TestSummaryAndReport:
         summary = BacklogTriage(directory=str(backlog)).report(now=NOW)
         assert summary['files'] == 0
         assert os.path.exists(summary['page_path'])
+
+
+def _summary(**overrides):
+    """Fabricated summarize() dict for rendering tests."""
+    s = {
+        'files': 1240, 'pictures': 1180, 'videos': 60,
+        'bytes': 5_000_000_000,
+        'tiers': {'trusted': 900, 'probably-fine': 68,
+                  'suspect': 260, 'problem': 12},
+        'lanes': {'safe': 968, 'needs-review': 260, 'problem': 12},
+        'reasons': {
+            'no_embedded_date': {'count': 200,
+                                 'examples': ['IMG_0001.jpg']},
+            'save_time_stamped': {'count': 80,
+                                  'examples': ['mmexport1766000000000.jpg']},
+            'unreadable': {'count': 12, 'examples': ['broken.mov']},
+            'no_gps': {'count': 300, 'examples': ['IMG_0002.jpg']},
+        },
+        'by_form': {
+            form: {'count': 0, 'examples': [],
+                   'lanes': {'safe': 0, 'needs-review': 0, 'problem': 0}}
+            for form in bt.FORMS},
+        'by_month': {'2026-10': 500, '2026-11': 740},
+        'by_ext': {'jpg': 1000, 'heic': 180, 'mov': 60},
+        'with_gps': 800, 'media_files': 1240,
+        'live_photo_movies': 30, 'dot_underscore': 4,
+        'duplicate_groups': 3, 'duplicate_files': 6,
+        'unsupported': ['notes.txt'],
+    }
+    s['by_form'][bt.FORM_FULL_CAPTURE] = {
+        'count': 900, 'examples': ['IMG_5001.jpg'],
+        'lanes': {'safe': 900, 'needs-review': 0, 'problem': 0}}
+    s['by_form'][bt.FORM_STRIPPED] = {
+        'count': 200, 'examples': ['IMG_0001.jpg'],
+        'lanes': {'safe': 0, 'needs-review': 200, 'problem': 0}}
+    s.update(overrides)
+    return s
+
+
+def _page_html(summary):
+    sections = BacklogTriage(directory='new')._sections(summary)
+    return '\n'.join(sec['html'] for sec in sections), sections
+
+
+class TestDashboardRendering:
+    def test_section_hierarchy_order(self):
+        _, sections = _page_html(_summary())
+        assert [sec['heading'] for sec in sections] == [
+            'Current state', 'Needs your attention', 'Metadata forms',
+            'Context', 'Details']
+
+    def test_verdict_band_and_lane_cards(self):
+        page, _ = _page_html(_summary())
+        assert '1,240 files' in page
+        assert '78% safe to ingest' in page
+        assert '260 need review' in page
+        assert 'lane-stack' in page
+        assert page.count('lane-seg') == 3
+        assert 'Safe lane' in page and 'ready for ingest' in page
+        assert 'Date not trusted' in page
+        assert 'Corrupt, empty, or unsupported' in page
+
+    def test_attention_groups_severity_and_actions(self):
+        page, _ = _page_html(_summary())
+        # Problem group renders before suspect, minor gaps last,
+        # regardless of raw counts (no_gps=300 is biggest).
+        assert page.index('Problems — cannot ingest') < \
+            page.index('Date not trusted — review') < \
+            page.index('Minor gaps')
+        assert 'Unreadable / corrupt files' in page
+        assert 'unreadable' in page  # machine-readable code kept
+        assert 'assign a date' in page  # plain-English next action
+        assert 'Counts overlap' in page
+
+    def test_attention_empty_states_are_calm_not_omitted(self):
+        page, _ = _page_html(_summary(reasons={}))
+        assert 'No problem files' in page
+        assert 'No suspect dates' in page
+        assert 'No minor metadata gaps' in page
+
+    def test_forms_show_all_six_with_lane_split(self):
+        page, _ = _page_html(_summary())
+        for form in bt.FORMS:
+            assert form in page
+        assert 'Full capture metadata' in page
+        assert '900 safe' in page
+        assert '200 review' in page
+        assert 'not where it came from' in page
+
+    def test_context_and_collapsible_details(self):
+        page, _ = _page_html(_summary())
+        assert 'By month' in page and '2026-11' in page
+        assert 'By extension' in page
+        assert 'GPS embedded' in page
+        assert '<details' in page
+        assert 'notes.txt' in page
+
+    def test_empty_backlog_verdict(self):
+        empty = _summary(
+            files=0, pictures=0, videos=0, bytes=0,
+            tiers={'trusted': 0, 'probably-fine': 0,
+                   'suspect': 0, 'problem': 0},
+            lanes={'safe': 0, 'needs-review': 0, 'problem': 0},
+            reasons={}, by_month={}, by_ext={}, with_gps=0,
+            media_files=0, live_photo_movies=0, dot_underscore=0,
+            duplicate_groups=0, duplicate_files=0, unsupported=[])
+        for entry in empty['by_form'].values():
+            entry['count'] = 0
+            entry['examples'] = []
+            entry['lanes'] = {'safe': 0, 'needs-review': 0, 'problem': 0}
+        page, _ = _page_html(empty)
+        assert 'Backlog is empty' in page
+        assert 'lane-stack' not in page
+
+    def test_all_safe_verdict(self):
+        page, _ = _page_html(_summary(
+            lanes={'safe': 1240, 'needs-review': 0, 'problem': 0},
+            reasons={}))
+        assert 'all safe to ingest' in page
+
+    def test_example_filenames_are_escaped(self):
+        s = _summary()
+        s['reasons']['unreadable']['examples'] = ['<script>x</script>.mov']
+        page, _ = _page_html(s)
+        assert '<script>x</script>' not in page
+        assert '&lt;script&gt;' in page
