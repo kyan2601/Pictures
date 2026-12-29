@@ -198,57 +198,146 @@ class LibraryStats:
             for value, label in cards)
         return f'<div class="dash-cards">{inner}</div>'
 
+    # (stats key, denominator key, label, action when missing)
+    _GAP_ACTIONS = {
+        'titled': 'Titles are manual (annotate); no bulk source yet.',
+        'tagged': 'Tags are manual (annotate); automated tagging '
+                  'would move this.',
+        'with_people': 'Run faces scan, name clusters, then faces apply.',
+        'with_location': 'Run location enrich --execute to derive '
+                         'city/country from GPS.',
+        'with_gps': 'No GPS embedded; location inheritance could '
+                    'fill some from neighbours.',
+        'pictures_with_hash': 'Run cleanup to backfill pixel hashes.',
+    }
+
     def _health_sections(self, per_year):
         totals = {}
         for s in per_year.values():
             for key, value in s.items():
                 if isinstance(value, int):
                     totals[key] = totals.get(key, 0) + value
-
         years = sorted(per_year)
-        span = f'{years[0]}' if years[0] == years[-1] else f'{years[0]}–{years[-1]}'
-        glance_html = self._cards_html([
-            (f"{totals['files']:,}", 'Files'),
-            (f"{totals['pictures']:,}", 'Photos'),
-            (f"{totals['videos']:,}", 'Videos'),
-            (_human_size(totals['bytes']), 'Storage'),
-            (f"{totals['highlights']:,}", 'Highlights'),
-            (f"{totals['in_events']:,}", 'In events'),
-            (span, 'Years'),
-        ]) + self._bars_html(totals)
-        sections = [{'heading': 'Library at a glance',
-                     'note': '', 'items': [], 'html': glance_html}]
+        span = (f'{years[0]}' if years[0] == years[-1]
+                else f'{years[0]}–{years[-1]}')
 
-        for year in sorted(per_year, reverse=True):
-            s = per_year[year]
-            sub = (f'<p class="dash-sub">{s["files"]:,} files · '
-                   f'{_human_size(s["bytes"])} · {s["highlights"]} '
-                   f'highlight{"s" if s["highlights"] != 1 else ""}</p>')
-            sections.append({'heading': str(year), 'note': '', 'items': [],
-                             'html': sub + self._bars_html(s)})
+        # -- Current state: verdict first ------------------------------
+        missing = totals.get('missing_files', 0)
+        if missing:
+            verdict = (f'<p class="verdict">{totals["files"]:,} files · '
+                       f'<span class="low">{missing:,} missing on '
+                       f'disk</span> · {_human_size(totals["bytes"])}</p>')
+        else:
+            verdict = (f'<p class="verdict">{totals["files"]:,} files · '
+                       f'<span class="good">all present on disk</span> · '
+                       f'{_human_size(totals["bytes"])} · {span}</p>')
+        context = (
+            f'<div class="context-strip">'
+            f'<span><strong>{totals["pictures"]:,}</strong> photos</span>'
+            f'<span><strong>{totals["videos"]:,}</strong> videos</span>'
+            f'<span><strong>{totals["highlights"]:,}</strong> '
+            f'highlights</span>'
+            f'<span><strong>{totals["in_events"]:,}</strong> in '
+            f'events</span>'
+            f'<span><strong>{len(years)}</strong> years</span></div>')
+        sections = [{'heading': 'Current state', 'note': '', 'items': [],
+                     'html': verdict + context}]
 
-        gap_lines = []
+        # -- Needs attention: ranked coverage gaps ---------------------
+        gaps = []
         for key, denom, label in self._COVERAGE_DIMENSIONS:
             total_missing = totals[denom] - totals[key]
             if total_missing <= 0:
                 continue
-            worst_year, worst_missing, worst_denom = None, -1, 0
-            for year in years:
-                s = per_year[year]
-                missing = s[denom] - s[key]
-                if missing > worst_missing:
-                    worst_year, worst_missing, worst_denom = year, missing, s[denom]
-            gap_lines.append(
-                f'{label}: {total_missing} missing overall — worst in '
-                f'{worst_year} ({worst_missing} of {worst_denom}, '
-                f'{self._pct(worst_missing, worst_denom)} missing)')
-        gaps_html = ''.join(f'<p class="dash-sub">{line}</p>' for line in gap_lines) \
-            if gap_lines else '<p class="dash-sub">No coverage gaps found.</p>'
+            worst_year = max(
+                years, key=lambda y: per_year[y][denom] - per_year[y][key])
+            worst_missing = (per_year[worst_year][denom]
+                             - per_year[worst_year][key])
+            gaps.append((total_missing, key, label, worst_year,
+                         worst_missing, per_year[worst_year][denom],
+                         totals[denom]))
+        gaps.sort(reverse=True)
+        rows = []
+        if missing:
+            rows.append(
+                '<div class="attention-row low">'
+                f'<div><div class="attention-count">{missing:,}</div>'
+                '<div class="attention-share">files</div></div>'
+                '<div><span class="attention-title">Metadata rows '
+                'whose files are missing on disk</span>'
+                '<div class="attention-desc">Run cleanup --year '
+                '&lt;year&gt; to inspect; do not execute blindly.'
+                '</div></div></div>')
+        for total_missing, key, label, worst_year, worst_missing, \
+                worst_denom, denom_total in gaps:
+            pct_missing = self._pct(total_missing, denom_total)
+            level = 'low' if total_missing / max(denom_total, 1) > 0.5 \
+                else 'ok'
+            rows.append(
+                f'<div class="attention-row {level}">'
+                f'<div><div class="attention-count">'
+                f'{total_missing:,}</div>'
+                f'<div class="attention-share">{pct_missing} '
+                f'missing</div></div>'
+                f'<div><span class="attention-title">{label} '
+                f'coverage</span>'
+                f'<div class="attention-desc">Worst in {worst_year} '
+                f'({worst_missing:,} of {worst_denom:,}). '
+                f'{self._GAP_ACTIONS.get(key, "")}</div></div></div>')
+        if not rows:
+            rows.append('<p class="dash-sub">No coverage gaps found.</p>')
         sections.append({
-            'heading': 'Biggest gaps',
+            'heading': 'Needs your attention',
+            'note': 'Ranked by files missing. Coverage gaps are '
+                    'enrichment opportunities, not integrity problems.',
+            'items': [],
+            'html': f'<div class="attention-list">{"".join(rows)}</div>',
+        })
+
+        # -- Coverage --------------------------------------------------
+        sections.append({
+            'heading': 'Coverage',
+            'note': 'Share of files carrying each kind of metadata.',
+            'items': [],
+            'html': self._bars_html(totals),
+        })
+
+        # -- By year ---------------------------------------------------
+        year_cards = []
+        for year in sorted(per_year, reverse=True):
+            s = per_year[year]
+            year_cards.append(
+                f'<div class="lane-card">'
+                f'<div class="lane-name">{year}'
+                f'<span class="lane-pct">{s["files"]:,} files · '
+                f'{_human_size(s["bytes"])}</span></div>'
+                f'{self._bars_html(s)}</div>')
+        sections.append({
+            'heading': 'By year',
             'note': '',
             'items': [],
-            'html': gaps_html,
+            'html': ('<div class="proposal-cards">'
+                     + ''.join(year_cards) + '</div>'),
+        })
+
+        # -- Context: files by month -----------------------------------
+        all_months = {}
+        for s in per_year.values():
+            for month, count in s['months'].items():
+                all_months[month] = all_months.get(month, 0) + count
+        recent = sorted(all_months)[-24:]
+        peak = max((all_months[m] for m in recent), default=1)
+        month_rows = ''.join(
+            f'<div class="bar-row"><span class="bar-name">{m}</span>'
+            f'<span class="bar-track"><span class="bar-fill" '
+            f'style="width:{100 * all_months[m] / peak:.0f}%"></span>'
+            f'</span><span class="bar-pct">{all_months[m]:,}</span>'
+            f'</div>' for m in recent)
+        sections.append({
+            'heading': 'Context',
+            'note': 'Files by capture month, most recent 24 months.',
+            'items': [],
+            'html': f'<div class="bars wide">{month_rows}</div>',
         })
         return sections
 
