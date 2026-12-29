@@ -1046,14 +1046,66 @@ class BacklogTriage:
                             live_photo_movies=len(live_photo_movies),
                             batch_stats=batch_stats)
         self._print_summary(summary)
-        page_path = GallerySite(constants.REVIEW_DIR).add_page(
+        site = GallerySite(constants.REVIEW_DIR)
+        page_path = site.add_page(
             self.CATEGORY, 'index', 'Backlog Preflight',
             self._sections(summary))
+        proposals_path = site.add_page(
+            self.CATEGORY, 'proposals', 'Proposed Dates',
+            self._proposal_sections(assessments))
         print(f'Page: {page_path}')
+        print(f'Proposals page: {proposals_path}')
         summary['page_path'] = page_path
+        summary['proposals_page_path'] = proposals_path
         summary['assessments'] = assessments
         summary['live_photo_movie_paths'] = live_photo_movies
         return summary
+
+
+    def _proposal_sections(self, assessments):
+        """Full proposal list page sections: every suspect file grouped
+        by confidence, with thumbnail, proposed date, and evidence.
+        Review only -- no approval/apply machinery yet."""
+        suspect = [a for a in assessments if a.tier == TIER_SUSPECT]
+        groups = [
+            ('high', 'High confidence — bulk-approve candidates'),
+            ('medium', 'Medium confidence — review by session'),
+            ('low', 'Low confidence / bound only — individual calls'),
+            ('none', 'No proposal — needs session triage'),
+        ]
+        sections = []
+        for confidence, heading in groups:
+            members = [a for a in suspect
+                       if (a.proposal_confidence or 'none') == confidence]
+            members.sort(key=lambda a: (a.proposed_date or a.best_date
+                                        or a.ctime, a.filename))
+            items = []
+            for a in members:
+                if a.proposed_date:
+                    label = (f"{a.proposed_date:%Y-%m-%d} · "
+                             f"{confidence}")
+                elif confidence == 'low':
+                    label = 'bound only · low'
+                else:
+                    label = 'no proposal'
+                details = []
+                if a.proposal_evidence:
+                    details.append(a.proposal_evidence)
+                if (a.proposal_range_start and a.proposal_range_end
+                        and a.proposal_range_start.date()
+                        != a.proposal_range_end.date()):
+                    details.append(
+                        f"range {a.proposal_range_start:%Y-%m-%d} … "
+                        f"{a.proposal_range_end:%Y-%m-%d}")
+                details.append(
+                    f"{a.metadata_form} · {', '.join(a.reasons)}")
+                items.append({'filepath': a.filepath, 'label': label,
+                              'details': details})
+            note = (f'{len(members)} file(s). Proposals only — nothing '
+                    f'is applied without approval.')
+            sections.append({'heading': heading, 'note': note,
+                             'items': items})
+        return sections
 
     # ------------------------------------------------------------------
     # Terminal summary
@@ -1325,7 +1377,9 @@ class BacklogTriage:
                  'batches. Proposals only — nothing is applied without '
                  f'approval. Batch orderings validated as chronological: '
                  f'{s["batch_stats"]["validated"]}/'
-                 f'{s["batch_stats"]["groups"]}.</p>')
+                 f'{s["batch_stats"]["groups"]}. '
+                 f'<a href="proposals.html">View all {suspect:,} '
+                 f'proposals →</a></p>')
         examples = (f'<div class="proposal-list">{"".join(rows)}</div>'
                     if rows else '')
         return (intro + f'<div class="proposal-cards">{cards}</div>'
