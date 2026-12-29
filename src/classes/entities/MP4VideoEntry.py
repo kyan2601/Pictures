@@ -29,16 +29,26 @@ class MP4VideoEntry(VideoEntry):
         if video_metadata is None:
             raise RuntimeError(f"No video stream found in {self.filepath}")
 
+        tags = data['format'].get('tags') or {}
+        # MP4-family containers (mp4/m4v) carry either the generic
+        # creation_time tag or Apple's QuickTime tags, depending on
+        # what wrote the file; accept both, QuickTime first as it
+        # carries the capture timezone offset.
         dt_obj = helper.try_except(
-            lambda: datetime.fromisoformat(data['format']['tags']['creation_time']),
-            datetime.fromtimestamp(os.path.getctime(self.filepath))
-        )
+            lambda: datetime.fromisoformat(
+                tags['com.apple.quicktime.creationdate']),
+            helper.try_except(
+                lambda: datetime.fromisoformat(tags['creation_time']),
+                datetime.fromtimestamp(os.path.getctime(self.filepath))))
         self.dt = dt_obj.replace(tzinfo=None) if dt_obj and dt_obj.tzinfo else dt_obj
         self.width = helper.try_except(lambda: int(video_metadata['width']), None)
         self.height = helper.try_except(lambda: int(video_metadata['height']), None)
         self.latitude, self.longitude, self.altitude = helper.try_except(
-            lambda: helper.lat_long_parser(data['format']['tags']['location']),
-            (None, None, None))
+            lambda: helper.lat_long_parser(
+                tags['com.apple.quicktime.location.ISO6709']),
+            helper.try_except(
+                lambda: helper.lat_long_parser(tags['location']),
+                (None, None, None)))
         # Note: duration is extracted but not stored in metadata.csv as it's not in METADATA_COLS
         # If needed in the future, add it to constants.METADATA_COLS
         _duration = helper.try_except(lambda: float(data['format']['duration']), None)

@@ -35,6 +35,7 @@ class PictureExtension(Enum):
 class VideoExtension(Enum):
     MOV = "mov"
     MP4 = "mp4"
+    M4V = "m4v"
 
 
 PICTURE_EXTENSIONS = [e.name for e in PictureExtension] + [e.value for e in PictureExtension]

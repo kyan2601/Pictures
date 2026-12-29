@@ -2,6 +2,7 @@ from src import helper
 from src.classes.entities.HEICPictureEntry import HEICPictureEntry
 from src.classes.entities.JPEGPictureEntry import JPEGPictureEntry
 from src.classes.entities.JPGPictureEntry import JPGPictureEntry
+from src.classes.entities.M4VVideoEntry import M4VVideoEntry
 from src.classes.entities.MOVVideoEntry import MOVVideoEntry
 from src.classes.entities.MP4VideoEntry import MP4VideoEntry
 from src.classes.entities.PNGPictureEntry import PNGPictureEntry
@@ -22,6 +23,7 @@ def create_media_entry(filepath):
 
         'mov': MOVVideoEntry,
         'mp4': MP4VideoEntry,
+        'm4v': M4VVideoEntry,
     }
 
     if ext not in ext_map.keys():
