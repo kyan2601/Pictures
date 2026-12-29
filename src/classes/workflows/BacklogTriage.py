@@ -912,20 +912,25 @@ def _apply_date_proposals(assessments):
 def classify_directory(directory, now=None):
     """Classify every decision-bearing file under `directory`.
 
-    Returns (assessments, dot_underscore_count, live_photo_movies,
-    batch_stats). Suspect assessments carry date proposals.
-    Dot-underscore (AppleDouble) files and Live Photo movies are counted
-    but not classified: process-new already sweeps both to backup, and a
-    Live Photo movie needs no decision of its own -- its fate follows its
-    still. Lane counts therefore cover only files needing a decision.
+    Returns (assessments, ignored, live_photo_movies, batch_stats),
+    where `ignored` counts junk files needing no action
+    ({'dot_underscore': n, 'ds_store': n}). Suspect assessments carry
+    date proposals. Dot-underscore (AppleDouble) files, .DS_Store
+    files, and Live Photo movies are counted but not classified:
+    process-new already sweeps the first and third to backup, .DS_Store
+    needs no action at all, and a Live Photo movie needs no decision
+    of its own -- its fate follows its still. Lane counts therefore
+    cover only files needing a decision.
     """
     now = now or datetime.now()
     filepaths = []
-    dot_underscore = 0
+    ignored = {'dot_underscore': 0, 'ds_store': 0}
     for root, _dirs, files in os.walk(directory):
         for name in files:
             if name.startswith('._'):
-                dot_underscore += 1
+                ignored['dot_underscore'] += 1
+            elif name == '.DS_Store':
+                ignored['ds_store'] += 1
             else:
                 filepaths.append(os.path.join(root, name))
 
@@ -937,10 +942,10 @@ def classify_directory(directory, now=None):
     _apply_copy_day_clusters(assessments)
     _apply_sequence_breaks(assessments)
     batch_stats = _apply_date_proposals(assessments)
-    return assessments, dot_underscore, live_photo_movies, batch_stats
+    return assessments, ignored, live_photo_movies, batch_stats
 
 
-def summarize(assessments, dot_underscore=0, live_photo_movies=0,
+def summarize(assessments, ignored=None, live_photo_movies=0,
               batch_stats=None, duplicate_groups=None):
     """Aggregate assessments into the report summary dict."""
     if duplicate_groups is None:
@@ -1003,7 +1008,8 @@ def summarize(assessments, dot_underscore=0, live_photo_movies=0,
         'with_gps': sum(1 for a in media if a.has_gps),
         'media_files': len(media),
         'live_photo_movies': live_photo_movies,
-        'dot_underscore': dot_underscore,
+        'dot_underscore': (ignored or {}).get('dot_underscore', 0),
+        'ds_store': (ignored or {}).get('ds_store', 0),
         'duplicate_groups': len(duplicate_groups),
         'duplicate_files': sum(len(g) for g in duplicate_groups),
         'unsupported': [a.filename for a in assessments
@@ -1034,9 +1040,9 @@ class BacklogTriage:
         if not os.path.isdir(self.directory):
             print(f'Backlog directory does not exist: {self.directory}')
             return None
-        (assessments, dot_underscore, live_photo_movies,
+        (assessments, ignored, live_photo_movies,
          batch_stats) = self.scan(now=now)
-        summary = summarize(assessments, dot_underscore,
+        summary = summarize(assessments, ignored,
                             live_photo_movies=len(live_photo_movies),
                             batch_stats=batch_stats)
         self._print_summary(summary)
@@ -1106,7 +1112,9 @@ class BacklogTriage:
         print(f"GPS: {s['with_gps']}/{s['media_files']} media file(s)")
         print(f"Live Photo movies: {s['live_photo_movies']} "
               f"(excluded above; removed to backup at ingest)")
-        print(f"Dot-underscore files: {s['dot_underscore']}")
+        print(f"Dot-underscore files: {s['dot_underscore']} "
+              f"(ignored)")
+        print(f".DS_Store files: {s['ds_store']} (ignored)")
         print(f"Exact duplicates within backlog: {s['duplicate_groups']} "
               f"group(s), {s['duplicate_files']} file(s) (count only, no action)")
         if s['unsupported']:
@@ -1404,7 +1412,9 @@ class BacklogTriage:
             ('Exact duplicates in backlog',
              f'{s["duplicate_groups"]:,} group(s), '
              f'{s["duplicate_files"]:,} file(s) — count only'),
-            ('Dot-underscore (AppleDouble)', f'{s["dot_underscore"]:,}'),
+            ('Dot-underscore (AppleDouble, ignored)',
+             f'{s["dot_underscore"]:,}'),
+            ('.DS_Store (ignored)', f'{s["ds_store"]:,}'),
             ('Unsupported files', f'{len(s["unsupported"]):,}'),
             ('Total size', _human_size(s['bytes'])),
         ]

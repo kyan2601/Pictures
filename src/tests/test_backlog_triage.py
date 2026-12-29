@@ -39,9 +39,9 @@ def _jpeg(path, color=(200, 100, 50), original=None, modified=None,
 
 
 def _classify(tmp_path):
-    assessments, dot_underscore, _live, _batch = classify_directory(
+    assessments, ignored, _live, _batch = classify_directory(
         str(tmp_path), now=NOW)
-    return {a.filename: a for a in assessments}, dot_underscore
+    return {a.filename: a for a in assessments}, ignored
 
 
 class TestFilenameDate:
@@ -290,8 +290,8 @@ class TestProblems:
     def test_dot_underscore_counted_not_classified(self, tmp_path):
         (tmp_path / '._IMG_1008.jpg').write_bytes(b'x' * 10)
         _jpeg(tmp_path / 'IMG_1008.jpg', original='2026:10:05 14:30:00')
-        by_name, dot_underscore = _classify(tmp_path)
-        assert dot_underscore == 1
+        by_name, ignored = _classify(tmp_path)
+        assert ignored == {'dot_underscore': 1, 'ds_store': 0}
         assert list(by_name) == ['IMG_1008.jpg']
 
 
@@ -411,13 +411,14 @@ class TestSummaryAndReport:
         (directory / 'IMG_5001.mov').write_bytes(b'garbage' * 50)
         (directory / '._IMG_5001.jpg').write_bytes(b'x' * 10)
         (directory / 'readme.txt').write_text('hi')
+        (directory / '.DS_Store').write_bytes(b'\x00' * 100)
         return directory
 
     def test_summary_counts(self, tmp_path):
         backlog = self._seed_backlog(tmp_path / 'new')
-        assessments, dot_underscore, live, _batch = classify_directory(
+        assessments, ignored, live, _batch = classify_directory(
             str(backlog), now=NOW)
-        s = summarize(assessments, dot_underscore,
+        s = summarize(assessments, ignored,
                       live_photo_movies=len(live))
         # The IMG_5001.mov Live Photo movie is excluded from every
         # decision count (even though it is corrupt): lanes cover only
@@ -430,6 +431,7 @@ class TestSummaryAndReport:
         assert s['live_photo_movies'] == 1
         assert [os.path.basename(fp) for fp in live] == ['IMG_5001.mov']
         assert s['dot_underscore'] == 1
+        assert s['ds_store'] == 1  # ignored, not a problem file
         assert s['duplicate_groups'] == 1 and s['duplicate_files'] == 2
         assert s['unsupported'] == ['readme.txt']
         assert s['by_month']['2026-10'] == 1
@@ -526,7 +528,7 @@ def _summary(**overrides):
         'by_month': {'2026-10': 500, '2026-11': 740},
         'by_ext': {'jpg': 1000, 'heic': 180, 'mov': 60},
         'with_gps': 800, 'media_files': 1240,
-        'live_photo_movies': 30, 'dot_underscore': 4,
+        'live_photo_movies': 30, 'dot_underscore': 4, 'ds_store': 2,
         'duplicate_groups': 3, 'duplicate_files': 6,
         'unsupported': ['notes.txt'],
         'proposals': {
@@ -616,6 +618,7 @@ class TestDashboardRendering:
             lanes={'safe': 0, 'needs-review': 0, 'problem': 0},
             reasons={}, by_month={}, by_ext={}, with_gps=0,
             media_files=0, live_photo_movies=0, dot_underscore=0,
+            ds_store=0,
             duplicate_groups=0, duplicate_files=0, unsupported=[])
         for entry in empty['by_form'].values():
             entry['count'] = 0
