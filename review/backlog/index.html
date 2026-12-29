@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backlog Preflight — Pictures Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #17151a;
+  --surface: #201d24;
+  --surface-hover: #29252d;
+  --border: #322e38;
+  --text: #ede9e4;
+  --text-muted: #9891a0;
+  --accent: #4c7fd6;
+  --keep: #5fa575;
+  --remove: #c9605a;
+  --unsure: #d6a34c;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: 'Manrope', -apple-system, 'Segoe UI', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+header.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.9rem 1.75rem;
+  background: rgba(23, 21, 26, 0.94);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+}
+
+header.site-header .site-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.2rem;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+header.site-header .crumb-sep {
+  color: var(--text-muted);
+}
+
+header.site-header .crumb {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+header.site-header .crumb.current {
+  color: var(--text);
+}
+
+main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 1.75rem 4rem;
+}
+
+section.group, section.category {
+  margin-bottom: 2.75rem;
+}
+
+.group-heading, .category-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.group-count, .category-count {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.group-note {
+  margin: 0 0 1.1rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  max-width: 65ch;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .page-row { transition: none; }
+}
+
+.card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.card .thumb-link {
+  display: block;
+  aspect-ratio: 1 / 1;
+  background: #0f0e11;
+}
+
+.card .thumb-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card .meta {
+  padding: 0.55rem 0.65rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.card .filename {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card .label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.card .label {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--text);
+}
+
+.chip {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.chip.keep { color: var(--keep); background: color-mix(in srgb, var(--keep) 16%, transparent); }
+.chip.remove { color: var(--remove); background: color-mix(in srgb, var(--remove) 16%, transparent); }
+.chip.unsure { color: var(--unsure); background: color-mix(in srgb, var(--unsure) 16%, transparent); }
+
+/* index page */
+.page-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 720px;
+}
+
+.page-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.page-row:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.page-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.page-row .page-row-title {
+  font-weight: 600;
+}
+
+.page-row .page-row-meta {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.review-pending {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.page-row .chip {
+  flex-shrink: 0;
+}
+
+.completed-disclosure {
+  margin-top: 0.9rem;
+}
+
+.completed-disclosure summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.4rem 0.1rem;
+  list-style: none;
+}
+
+.completed-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.completed-disclosure summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: 0.4rem;
+  transition: transform 0.12s ease;
+}
+
+.completed-disclosure[open] summary::before {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .completed-disclosure summary::before { transition: none; }
+}
+
+.completed-disclosure summary:hover {
+  color: var(--text);
+}
+
+.completed-disclosure .page-list {
+  margin-top: 0.6rem;
+}
+
+.empty-state {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* compare pages (duplicate review) */
+body.compare main {
+  max-width: 1600px;
+}
+
+.compare .grid {
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 1.25rem;
+}
+
+.compare .card .thumb-link {
+  aspect-ratio: 4 / 3;
+}
+
+.compare .card .thumb-link img {
+  object-fit: contain;
+}
+
+.card .details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.85rem;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.card .suggestion {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.compare .card {
+  cursor: pointer;
+}
+
+.compare .card.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.compare .card[data-decision="keep"] { box-shadow: inset 0 0 0 2px var(--keep); }
+.compare .card[data-decision="remove"] { box-shadow: inset 0 0 0 2px var(--remove); }
+.compare .card[data-decision="unsure"] { box-shadow: inset 0 0 0 2px var(--unsure); }
+
+.decision-row {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0 0.65rem 0.7rem;
+  margin-top: auto;
+}
+
+.decision-btn {
+  flex: 1;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.35rem 0;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.decision-btn:hover { border-color: var(--accent); color: var(--text); }
+.decision-btn.active.keep { background: var(--keep); border-color: var(--keep); color: #101408; }
+.decision-btn.active.remove { background: var(--remove); border-color: var(--remove); color: #140f10; }
+.decision-btn.active.unsure { background: var(--unsure); border-color: var(--unsure); color: #141109; }
+
+.compare-toolbar {
+  position: sticky;
+  top: 61px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 1.75rem;
+  background: rgba(23, 21, 26, 0.94);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+
+.compare-toolbar .toolbar-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.compare-toolbar button {
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.compare-toolbar button:hover { border-color: var(--accent); }
+
+.compare-toolbar #copy-status { color: var(--keep); }
+
+.compare-help {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0.8rem 1.75rem 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.compare-group.current .group-heading { color: var(--accent); }
+
+.dash-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+}
+
+.stat-value {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 0.25rem;
+}
+
+.dash-sub {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  margin: 0 0 0.8rem;
+}
+
+.bars {
+  display: grid;
+  gap: 0.55rem;
+  max-width: 720px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 92px 1fr 52px;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+}
+
+.bar-name { color: var(--text-muted); }
+
+.bar-track {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--accent);
+}
+
+.bar-fill.good { background: var(--keep); }
+.bar-fill.ok { background: var(--unsure); }
+.bar-fill.low { background: var(--remove); }
+
+.bar-pct {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.82rem;
+  text-align: right;
+}
+
+/* Dashboard verdict + lanes (backlog preflight; reusable) */
+.verdict {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 0.35rem;
+  text-wrap: balance;
+}
+
+.verdict .v-good { color: var(--keep); }
+.verdict .v-ok { color: var(--unsure); }
+.verdict .v-low { color: var(--remove); }
+
+.verdict-sub {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin: 0 0 1.1rem;
+}
+
+.lane-stack {
+  display: flex;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+  margin-bottom: 0.55rem;
+}
+
+.lane-seg { display: block; height: 100%; min-width: 0; }
+.lane-seg.good { background: var(--keep); }
+.lane-seg.ok { background: var(--unsure); }
+.lane-seg.low { background: var(--remove); }
+
+.lane-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-bottom: 1.2rem;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  vertical-align: baseline;
+}
+
+.dot.good { background: var(--keep); }
+.dot.ok { background: var(--unsure); }
+.dot.low { background: var(--remove); }
+.dot.muted { background: var(--text-muted); }
+
+.lane-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.lane-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem 1.1rem;
+}
+
+.lane-card.good { border-top-color: var(--keep); }
+.lane-card.ok { border-top-color: var(--unsure); }
+.lane-card.low { border-top-color: var(--remove); }
+.lane-card.empty { opacity: 0.62; }
+
+.lane-count {
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.lane-card.good .lane-count { color: var(--keep); }
+.lane-card.ok .lane-count { color: var(--unsure); }
+.lane-card.low .lane-count { color: var(--remove); }
+
+.lane-name {
+  font-weight: 700;
+  margin-top: 0.15rem;
+}
+
+.lane-name .lane-pct {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-left: 0.45rem;
+}
+
+.lane-action {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  margin-top: 0.35rem;
+}
+
+
+/* Proposed dates: compact confidence cards + one-line example rows */
+.proposal-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.proposal-cards .lane-count { font-size: 1.7rem; }
+.lane-card.muted { border-top-color: var(--text-muted); }
+.lane-card.muted .lane-count { color: var(--text-muted); }
+
+.proposal-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.proposal-row {
+  display: grid;
+  grid-template-columns: 7.2rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.55rem 1rem;
+  border-left: 4px solid var(--text-muted);
+}
+.proposal-row + .proposal-row { border-top: 1px solid var(--border); }
+.proposal-row.good { border-left-color: var(--keep); }
+.proposal-row.ok { border-left-color: var(--unsure); }
+.proposal-date {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.proposal-row.good .proposal-date { color: var(--keep); }
+.proposal-row.ok .proposal-date { color: var(--unsure); }
+.proposal-row.muted .proposal-date { color: var(--text-muted); }
+.proposal-file { font-weight: 600; }
+.proposal-evidence {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.proposal-chip {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .proposal-cards { grid-template-columns: repeat(2, 1fr); }
+  .proposal-row { grid-template-columns: 6.4rem minmax(0, 1fr); }
+  .proposal-chip { display: none; }
+  .proposal-evidence { white-space: normal; }
+}
+
+.context-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.context-strip strong { color: var(--text); }
+
+/* Attention rows: one flagged reason per row, severity-coded */
+.attention-group-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 1.3rem 0 0.6rem;
+}
+
+.attention-group-title:first-child { margin-top: 0; }
+.attention-group-title.low { color: var(--remove); }
+.attention-group-title.ok { color: var(--unsure); }
+
+.attention-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.attention-row {
+  display: grid;
+  grid-template-columns: 5.8rem 1fr;
+  gap: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--text-muted);
+  border-radius: 6px;
+  padding: 0.8rem 1rem;
+}
+
+.attention-row.ok { border-left-color: var(--unsure); }
+.attention-row.low { border-left-color: var(--remove); }
+
+.attention-count {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: right;
+}
+
+.attention-row.ok .attention-count { color: var(--unsure); }
+.attention-row.low .attention-count { color: var(--remove); }
+
+.attention-share {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.attention-title { font-weight: 700; }
+
+.reason-code {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.05rem 0.35rem;
+  margin-left: 0.5rem;
+  white-space: nowrap;
+}
+
+.attention-desc {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-top: 0.15rem;
+  max-width: 75ch;
+}
+
+.attention-action {
+  font-size: 0.9rem;
+  margin-top: 0.3rem;
+}
+
+.attention-action::before {
+  content: "→ ";
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.examples {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 0.45rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.empty-note {
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 0.85rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.empty-note strong { color: var(--keep); }
+
+/* Wide labelled bars (metadata forms, months) */
+.bars.wide { max-width: 920px; }
+
+.bars.wide .bar-row {
+  grid-template-columns: minmax(180px, 300px) 1fr 104px;
+  align-items: start;
+}
+
+.bar-label-main { color: var(--text); font-weight: 700; }
+
+.bar-label-sub {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+  margin-top: 0.1rem;
+}
+
+.bar-label-code {
+  display: block;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.form-row.zero { opacity: 0.55; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+}
+
+.form-card.good { border-left-color: var(--keep); }
+.form-card.ok { border-left-color: var(--unsure); }
+.form-card.low { border-left-color: var(--remove); }
+.form-card.zero { opacity: 0.55; }
+
+.form-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.form-card-title { font-weight: 700; }
+
+.form-card-count {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.form-card .bar-track { margin: 0.55rem 0 0.6rem; }
+
+.form-card-desc {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.form-card-split {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 0.4rem;
+}
+
+/* Secondary context cards */
+.context-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.context-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem 1.1rem;
+}
+
+.context-card h3 {
+  margin: 0 0 0.7rem;
+  font-size: 0.95rem;
+}
+
+.context-card .bars { max-width: none; }
+
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.38rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.kv-row:last-child { border-bottom: none; }
+.kv-row .kv-label { color: var(--text-muted); }
+.kv-row .kv-value {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+details.dash-details {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+}
+
+details.dash-details summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+details.dash-details .dash-sub { margin-top: 0.7rem; }
+
+.filename-list {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .lane-cards { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .attention-row { grid-template-columns: 3.4rem 1fr; gap: 0.7rem; }
+  .bars.wide .bar-row { grid-template-columns: 1fr; gap: 0.3rem; }
+  .bars.wide .bar-pct { text-align: left; }
+  .verdict { font-size: 1.2rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title crumb" href="../index.html">Pictures Review</a>
+  <span class="crumb-sep">/</span>
+  <span class="crumb">Backlog</span>
+  <span class="crumb-sep">/</span>
+  <span class="crumb current">Backlog Preflight</span>
+</header>
+
+<main>
+<section class="group">
+  <h2 class="group-heading">Current state</h2>
+  <p class="verdict">2,119 files · <span class="v-good">87% safe to ingest</span> · <span class="v-ok">278 need review</span> · <span class="v-low">2 problem(s)</span></p><p class="verdict-sub">Read-only scan of F:\Pictures\new — nothing moved. 1,763 trusted · 76 probably-fine · 278 suspect · 2 problem. 1,530 Live Photo movie(s) excluded from counts — removed to backup at ingest.</p><div class="lane-stack" role="img" aria-label="Lane proportions"><span class="lane-seg good" style="width:86.8%" title="Safe lane: 1,839"></span><span class="lane-seg ok" style="width:13.1%" title="Needs review: 278"></span><span class="lane-seg low" style="width:0.1%" title="Problem: 2"></span></div><div class="lane-legend"><span><span class="dot good"></span>Safe lane 1,839 (87%)</span><span><span class="dot ok"></span>Needs review 278 (13%)</span><span><span class="dot low"></span>Problem 2 (0%)</span></div><div class="lane-cards"><div class="lane-card good"><div class="lane-count">1,839</div><div class="lane-name">Safe lane<span class="lane-pct">87%</span></div><div class="lane-action">Embedded capture date trusted — ready for ingest.</div></div><div class="lane-card ok"><div class="lane-count">278</div><div class="lane-name">Needs review<span class="lane-pct">13%</span></div><div class="lane-action">Date not trusted — eyeball / assign a date before ingest.</div></div><div class="lane-card low"><div class="lane-count">2</div><div class="lane-name">Problem<span class="lane-pct">0%</span></div><div class="lane-action">Corrupt, empty, or unsupported — fix or exclude first.</div></div></div><div class="context-strip"><span><strong>1,964</strong> photos</span><span><strong>153</strong> videos</span><span><strong>14.8 GB</strong> total</span><span><strong>1,763/2,117</strong> with GPS</span><span><strong>1,530</strong> Live Photo movies (excluded)</span><span><strong>2</strong> exact-duplicate group(s)</span></div>
+</section>
+<section class="group">
+  <h2 class="group-heading">Needs your attention</h2>
+  <p class="dash-sub">Ranked by count within each group. Counts overlap — one file can carry several flags.</p><h3 class="attention-group-title low">Problems — cannot ingest as-is</h3><div class="attention-list"><div class="attention-row low"><div><div class="attention-count">2</div><div class="attention-share">0% of files</div></div><div><div class="attention-title">Unsupported file types<span class="reason-code">unsupported_extension</span></div><div class="attention-desc">Unsupported extension.</div><div class="attention-action">Move out of the backlog or convert to a supported format first.</div><div class="examples" title=".DS_Store · .DS_Store">e.g. .DS_Store · .DS_Store</div></div></div></div><h3 class="attention-group-title ok">Date not trusted — review before ingest</h3><div class="attention-list"><div class="attention-row ok"><div><div class="attention-count">219</div><div class="attention-share">10% of files</div></div><div><div class="attention-title">No capture date embedded<span class="reason-code">no_embedded_date</span></div><div class="attention-desc">No embedded capture date (ingest would use copy-day ctime).</div><div class="attention-action">Eyeball and assign a date (assign-date) before ingest, or ingest would file these under copy day.</div><div class="examples" title="Hawaii 12-2025 - 95 of 491.jpg · Imports - 24 of 95.JPG · Imports - 68 of 95.JPG">e.g. Hawaii 12-2025 - 95 of 491.jpg · Imports - 24 of 95.JPG · Imports - 68 of 95.JPG</div></div></div><div class="attention-row ok"><div><div class="attention-count">126</div><div class="attention-share">6% of files</div></div><div><div class="attention-title">Bulk-copy timestamp cluster<span class="reason-code">copy_day_cluster</span></div><div class="attention-desc">No embedded date and ctime falls in a bulk-copy cluster.</div><div class="attention-action">These arrived in a bulk copy with no embedded date — assign dates by session.</div><div class="examples" title="Imports - 142 of 334.JPG · Imports - 143 of 334.JPG · Imports - 144 of 334.JPG">e.g. Imports - 142 of 334.JPG · Imports - 143 of 334.JPG · Imports - 144 of 334.JPG</div></div></div><div class="attention-row ok"><div><div class="attention-count">59</div><div class="attention-share">3% of files</div></div><div><div class="attention-title">Save/download timestamp, not capture time<span class="reason-code">save_time_stamped</span></div><div class="attention-desc">Timestamp is a save/download time, not a capture time (e.g. WeChat mmexport filename, or embedded date matching file save time with no camera fingerprint).</div><div class="attention-action">Date shown is when the file was saved, not taken — assign the real date by session.</div><div class="examples" title="Imports - 85 of 85.PNG · Imports - 80 of 95.PNG · Imports - 81 of 95.PNG">e.g. Imports - 85 of 85.PNG · Imports - 80 of 95.PNG · Imports - 81 of 95.PNG</div></div></div><div class="attention-row ok"><div><div class="attention-count">6</div><div class="attention-share">0% of files</div></div><div><div class="attention-title">PNGs with no embedded date<span class="reason-code">png_no_date</span></div><div class="attention-desc">PNG with no embedded date.</div><div class="attention-action">Assign a date manually if keeping; screenshots often only need month-level accuracy.</div><div class="examples" title="Imports - 255 of 270.PNG · Imports - 20 of 334.PNG · Imports - 233 of 283.PNG">e.g. Imports - 255 of 270.PNG · Imports - 20 of 334.PNG · Imports - 233 of 283.PNG</div></div></div></div><h3 class="attention-group-title muted">Minor gaps — safe lane, for your awareness</h3><div class="attention-list"><div class="attention-row muted"><div><div class="attention-count">135</div><div class="attention-share">6% of files</div></div><div><div class="attention-title">No GPS coordinates<span class="reason-code">no_gps</span></div><div class="attention-desc">No GPS coordinates embedded.</div><div class="attention-action">No action needed; location enrichment will skip these.</div><div class="examples" title="Hawaii 12-2025 - 15 of 491.mp4 · Hawaii 12-2025 - 165 of 491.mp4 · Hawaii 12-2025 - 169 of 491.mp4">e.g. Hawaii 12-2025 - 15 of 491.mp4 · Hawaii 12-2025 - 165 of 491.mp4 · Hawaii 12-2025 - 169 of 491.mp4</div></div></div><div class="attention-row muted"><div><div class="attention-count">109</div><div class="attention-share">5% of files</div></div><div><div class="attention-title">No camera make/model<span class="reason-code">no_camera_fingerprint</span></div><div class="attention-desc">No camera make/model embedded.</div><div class="attention-action">No action needed; date is embedded but camera info is missing.</div><div class="examples" title="Hawaii 12-2025 - 15 of 491.mp4 · Hawaii 12-2025 - 165 of 491.mp4 · Hawaii 12-2025 - 169 of 491.mp4">e.g. Hawaii 12-2025 - 15 of 491.mp4 · Hawaii 12-2025 - 165 of 491.mp4 · Hawaii 12-2025 - 169 of 491.mp4</div></div></div></div>
+</section>
+<section class="group">
+  <h2 class="group-heading">Proposed dates</h2>
+  <p class="dash-sub">Suggested capture dates for needs-review files, from filename dates and trusted neighbours in camera sequences / validated export batches. Proposals only — nothing is applied without approval. Batch orderings validated as chronological: 9/9.</p><div class="proposal-cards"><div class="lane-card good"><div class="lane-count">85</div><div class="lane-name">High confidence<span class="lane-pct">31%</span></div></div><div class="lane-card ok"><div class="lane-count">86</div><div class="lane-name">Medium confidence<span class="lane-pct">31%</span></div></div><div class="lane-card muted"><div class="lane-count">23</div><div class="lane-name">Low confidence / bound only<span class="lane-pct">8%</span></div></div><div class="lane-card low"><div class="lane-count">84</div><div class="lane-name">No proposal<span class="lane-pct">30%</span></div></div></div><div class="proposal-list"><div class="proposal-row good"><span class="proposal-date">2025-12-09</span><span class="proposal-main"><span class="proposal-file">Hawaii 12-2025 - 95 of 491.jpg</span> <span class="proposal-evidence" title="bracketed in &quot;hawaii 12-2025 - N of 491&quot; batch by Hawaii 12-2025 - 94 of 491.jpeg (2025-12-09) and Hawaii 12-2025 - 96 of 491.jpeg (2025-12-09)">bracketed in &quot;hawaii 12-2025 - N of 491&quot; batch by Hawaii 12-2025 - 94 of 491.jpeg (2025-12-09) and Hawaii 12-2025 - 96 of 491.jpeg (2025-12-09)</span></span><span class="proposal-chip">high</span></div><div class="proposal-row good"><span class="proposal-date">2026-06-21</span><span class="proposal-main"><span class="proposal-file">Imports - 68 of 95.JPG</span> <span class="proposal-evidence" title="bracketed in &quot;imports - N of 95&quot; batch by Imports - 67 of 95.HEIC (2026-06-20) and Imports - 69 of 95.HEIC (2026-06-21)">bracketed in &quot;imports - N of 95&quot; batch by Imports - 67 of 95.HEIC (2026-06-20) and Imports - 69 of 95.HEIC (2026-06-21)</span></span><span class="proposal-chip">high</span></div><div class="proposal-row good"><span class="proposal-date">2026-06-30</span><span class="proposal-main"><span class="proposal-file">Imports - 77 of 95.JPG</span> <span class="proposal-evidence" title="bracketed in &quot;imports - N of 95&quot; batch by Imports - 76 of 95.HEIC (2026-06-29) and Imports - 79 of 95.HEIC (2026-06-30)">bracketed in &quot;imports - N of 95&quot; batch by Imports - 76 of 95.HEIC (2026-06-29) and Imports - 79 of 95.HEIC (2026-06-30)</span></span><span class="proposal-chip">high</span></div><div class="proposal-row ok"><span class="proposal-date">2026-06-15</span><span class="proposal-main"><span class="proposal-file">Imports - 24 of 95.JPG</span> <span class="proposal-evidence" title="bracketed in &quot;imports - N of 95&quot; batch by Imports - 23 of 95.HEIC (2026-06-12) and Imports - 25 of 95.HEIC (2026-06-18)">bracketed in &quot;imports - N of 95&quot; batch by Imports - 23 of 95.HEIC (2026-06-12) and Imports - 25 of 95.HEIC (2026-06-18)</span></span><span class="proposal-chip">medium</span></div><div class="proposal-row ok"><span class="proposal-date">2026-07-01</span><span class="proposal-main"><span class="proposal-file">Imports - 80 of 95.PNG</span> <span class="proposal-evidence" title="bracketed in &quot;imports - N of 95&quot; batch by Imports - 79 of 95.HEIC (2026-06-30) and Imports - 82 of 95.HEIC (2026-07-02)">bracketed in &quot;imports - N of 95&quot; batch by Imports - 79 of 95.HEIC (2026-06-30) and Imports - 82 of 95.HEIC (2026-07-02)</span></span><span class="proposal-chip">medium</span></div><div class="proposal-row ok"><span class="proposal-date">2026-07-02</span><span class="proposal-main"><span class="proposal-file">Imports - 81 of 95.PNG</span> <span class="proposal-evidence" title="bracketed in &quot;imports - N of 95&quot; batch by Imports - 79 of 95.HEIC (2026-06-30) and Imports - 82 of 95.HEIC (2026-07-02)">bracketed in &quot;imports - N of 95&quot; batch by Imports - 79 of 95.HEIC (2026-06-30) and Imports - 82 of 95.HEIC (2026-07-02)</span></span><span class="proposal-chip">medium</span></div><div class="proposal-row muted"><span class="proposal-date">2026-06-06</span><span class="proposal-main"><span class="proposal-file">Imports - 85 of 85.PNG</span> <span class="proposal-evidence" title="immediately after trusted Imports - 84 of 85.HEIC (2026-06-06) in &quot;imports - N of 85&quot; batch">immediately after trusted Imports - 84 of 85.HEIC (2026-06-06) in &quot;imports - N of 85&quot; batch</span></span><span class="proposal-chip">low</span></div><div class="proposal-row muted"><span class="proposal-date">2026-07-05</span><span class="proposal-main"><span class="proposal-file">Imports - 95 of 95.JPG</span> <span class="proposal-evidence" title="immediately after trusted Imports - 94 of 95.HEIC (2026-07-05) in &quot;imports - N of 95&quot; batch">immediately after trusted Imports - 94 of 95.HEIC (2026-07-05) in &quot;imports - N of 95&quot; batch</span></span><span class="proposal-chip">low</span></div><div class="proposal-row muted"><span class="proposal-date">2026-07-10</span><span class="proposal-main"><span class="proposal-file">Imports - 1 of 11.MP4</span> <span class="proposal-evidence" title="immediately before trusted Imports - 2 of 11.HEIC (2026-07-10) in &quot;imports - N of 11&quot; batch">immediately before trusted Imports - 2 of 11.HEIC (2026-07-10) in &quot;imports - N of 11&quot; batch</span></span><span class="proposal-chip">low</span></div></div>
+</section>
+<section class="group">
+  <h2 class="group-heading">Metadata forms</h2>
+  <p class="dash-sub">The form each file's metadata arrived in — not where it came from. Filename patterns (e.g. WeChat mmexport) are evidence for the save-time-stamped form, not a source claim. Dots show how each form splits across lanes.</p><div class="form-grid"><div class="form-card good"><div class="form-card-head"><span class="form-card-title">Full capture metadata</span><span class="form-card-count">1,763 · 83%</span></div><span class="bar-label-code">full_embedded_capture</span><span class="bar-track"><span class="bar-fill good" style="width:83%"></span></span><div class="form-card-desc">Capture date, camera, GPS, and dimensions all embedded — date can be trusted.</div><div class="form-card-split"><span class="dot good"></span>1,763 safe</div><div class="examples">e.g. Hawaii 12-2025 - 1 of 491.jpeg · Hawaii 12-2025 - 10 of 491.jpeg · Hawaii 12-2025 - 100 of 491.jpeg</div></div><div class="form-card low"><div class="form-card-head"><span class="form-card-title">Stripped metadata</span><span class="form-card-count">149 · 7%</span></div><span class="bar-label-code">stripped</span><span class="bar-track"><span class="bar-fill low" style="width:7%"></span></span><div class="form-card-desc">No capture date, camera, or GPS survived — nothing to date the file by.</div><div class="form-card-split"><span class="dot ok"></span>149 review</div><div class="examples">e.g. Hawaii 12-2025 - 95 of 491.jpg · Imports - 24 of 95.JPG · Imports - 68 of 95.JPG</div></div><div class="form-card ok"><div class="form-card-head"><span class="form-card-title">Partial embedded metadata</span><span class="form-card-count">135 · 6%</span></div><span class="bar-label-code">partial_embedded</span><span class="bar-track"><span class="bar-fill ok" style="width:6%"></span></span><div class="form-card-desc">Some capture metadata embedded, some missing.</div><div class="form-card-split"><span class="dot good"></span>76 safe · <span class="dot ok"></span>59 review</div><div class="examples">e.g. Hawaii 12-2025 - 15 of 491.mp4 · Hawaii 12-2025 - 165 of 491.mp4 · Hawaii 12-2025 - 169 of 491.mp4</div></div><div class="form-card low"><div class="form-card-head"><span class="form-card-title">Save-time stamped</span><span class="form-card-count">59 · 3%</span></div><span class="bar-label-code">save_time_stamped</span><span class="bar-track"><span class="bar-fill low" style="width:3%"></span></span><div class="form-card-desc">The only timestamp is when the file was saved/downloaded, not when it was taken.</div><div class="form-card-split"><span class="dot ok"></span>59 review</div><div class="examples">e.g. Imports - 85 of 85.PNG · Imports - 80 of 95.PNG · Imports - 81 of 95.PNG</div></div><div class="form-card ok"><div class="form-card-head"><span class="form-card-title">Screenshot-like</span><span class="form-card-count">11 · 1%</span></div><span class="bar-label-code">screenshot_like</span><span class="bar-track"><span class="bar-fill ok" style="width:1%"></span></span><div class="form-card-desc">PNG or screen-sized image with no camera fingerprint.</div><div class="form-card-split"><span class="dot ok"></span>11 review</div><div class="examples">e.g. Imports - 79 of 222.JPG · Imports - 80 of 222.JPG · Imports - 81 of 222.JPG</div></div><div class="form-card low"><div class="form-card-head"><span class="form-card-title">Unknown form</span><span class="form-card-count">2 · 0%</span></div><span class="bar-label-code">unknown_form</span><span class="bar-track"><span class="bar-fill low" style="width:0%"></span></span><div class="form-card-desc">Evidence matches no known metadata form.</div><div class="form-card-split"><span class="dot low"></span>2 problem</div><div class="examples">e.g. .DS_Store · .DS_Store</div></div></div>
+</section>
+<section class="group">
+  <h2 class="group-heading">Context</h2>
+  <div class="context-grid"><div class="context-card"><h3>By month (best-available date)</h3><p class="dash-sub">Embedded date where present, else filename date, else copy-day ctime — suspect files may sit in the wrong month.</p><div class="bars"><div class="bar-row"><span class="bar-name">2025-12</span><span class="bar-track"><span class="bar-fill " style="width:100%"></span></span><span class="bar-pct">487</span></div><div class="bar-row"><span class="bar-name">2026-01</span><span class="bar-track"><span class="bar-fill " style="width:6%"></span></span><span class="bar-pct">27</span></div><div class="bar-row"><span class="bar-name">2026-03</span><span class="bar-track"><span class="bar-fill " style="width:17%"></span></span><span class="bar-pct">82</span></div><div class="bar-row"><span class="bar-name">2026-04</span><span class="bar-track"><span class="bar-fill " style="width:2%"></span></span><span class="bar-pct">12</span></div><div class="bar-row"><span class="bar-name">2026-05</span><span class="bar-track"><span class="bar-fill " style="width:39%"></span></span><span class="bar-pct">188</span></div><div class="bar-row"><span class="bar-name">2026-06</span><span class="bar-track"><span class="bar-fill " style="width:34%"></span></span><span class="bar-pct">165</span></div><div class="bar-row"><span class="bar-name">2026-07</span><span class="bar-track"><span class="bar-fill " style="width:89%"></span></span><span class="bar-pct">435</span></div><div class="bar-row"><span class="bar-name">2026-08</span><span class="bar-track"><span class="bar-fill " style="width:27%"></span></span><span class="bar-pct">132</span></div><div class="bar-row"><span class="bar-name">2026-09</span><span class="bar-track"><span class="bar-fill " style="width:3%"></span></span><span class="bar-pct">17</span></div><div class="bar-row"><span class="bar-name">2026-10</span><span class="bar-track"><span class="bar-fill " style="width:17%"></span></span><span class="bar-pct">83</span></div><div class="bar-row"><span class="bar-name">2026-11</span><span class="bar-track"><span class="bar-fill " style="width:50%"></span></span><span class="bar-pct">245</span></div><div class="bar-row"><span class="bar-name">2026-12</span><span class="bar-track"><span class="bar-fill " style="width:51%"></span></span><span class="bar-pct">246</span></div></div></div><div class="context-card"><h3>By extension</h3><div class="bars"><div class="bar-row"><span class="bar-name">heic</span><span class="bar-track"><span class="bar-fill " style="width:100%"></span></span><span class="bar-pct">1,046</span></div><div class="bar-row"><span class="bar-name">jpeg</span><span class="bar-track"><span class="bar-fill " style="width:45%"></span></span><span class="bar-pct">475</span></div><div class="bar-row"><span class="bar-name">jpg</span><span class="bar-track"><span class="bar-fill " style="width:40%"></span></span><span class="bar-pct">415</span></div><div class="bar-row"><span class="bar-name">mp4</span><span class="bar-track"><span class="bar-fill " style="width:8%"></span></span><span class="bar-pct">82</span></div><div class="bar-row"><span class="bar-name">mov</span><span class="bar-track"><span class="bar-fill " style="width:7%"></span></span><span class="bar-pct">70</span></div><div class="bar-row"><span class="bar-name">png</span><span class="bar-track"><span class="bar-fill " style="width:3%"></span></span><span class="bar-pct">27</span></div><div class="bar-row"><span class="bar-name">ds_store</span><span class="bar-track"><span class="bar-fill " style="width:0%"></span></span><span class="bar-pct">2</span></div><div class="bar-row"><span class="bar-name">webp</span><span class="bar-track"><span class="bar-fill " style="width:0%"></span></span><span class="bar-pct">1</span></div><div class="bar-row"><span class="bar-name">m4v</span><span class="bar-track"><span class="bar-fill " style="width:0%"></span></span><span class="bar-pct">1</span></div></div></div><div class="context-card"><h3>Other signals</h3><div class="kv-row"><span class="kv-label">GPS embedded</span><span class="kv-value">1,763 / 2,117 media (83%)</span></div><div class="kv-row"><span class="kv-label">Live Photo movies (excluded from counts)</span><span class="kv-value">1,530 — removed to backup at ingest</span></div><div class="kv-row"><span class="kv-label">Exact duplicates in backlog</span><span class="kv-value">2 group(s), 4 file(s) — count only</span></div><div class="kv-row"><span class="kv-label">Dot-underscore (AppleDouble)</span><span class="kv-value">3,628</span></div><div class="kv-row"><span class="kv-label">Unsupported files</span><span class="kv-value">2</span></div><div class="kv-row"><span class="kv-label">Total size</span><span class="kv-value">14.8 GB</span></div></div></div>
+</section>
+<section class="group">
+  <h2 class="group-heading">Details</h2>
+  <details class="dash-details"><summary>Scan details &amp; definitions</summary><p class="dash-sub">Scanned directory: F:\Pictures\new (read-only, nothing moved). Tiers: 1,763 trusted · 76 probably-fine · 278 suspect · 2 problem. Safe lane = trusted + probably-fine; needs-review = suspect.</p><p class="dash-sub">Unsupported files (2):</p><p class="filename-list">.DS_Store · .DS_Store</p></details>
+</section>
+</main>
+
+</body>
+</html>
