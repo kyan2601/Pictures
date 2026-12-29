@@ -439,14 +439,15 @@ def _read_jpeg_tags(filepath):
 
 
 def _read_pil_tags(filepath):
-    """HEIC and PNG via PIL: IFD0 + Exif IFD (DateTimeOriginal 36867) +
-    GPS IFD, plus PNG text chunks."""
+    """HEIC, PNG, and WebP via PIL: IFD0 + Exif IFD (DateTimeOriginal
+    36867) + GPS IFD, plus PNG text chunks and XMP packets."""
     register_heif_opener()
     with PIL.Image.open(filepath) as image:
         image.load()
         width, height = image.size
         exif_data = image.getexif()
         text_chunks = dict(getattr(image, 'text', {}) or {})
+        xmp = image.info.get('xmp')
 
     tags = {'has_gps': False, 'camera': None,
             'width': width, 'height': height}
@@ -461,12 +462,22 @@ def _read_pil_tags(filepath):
     except Exception:
         pass
 
+    # DateTimeOriginal normally lives in the Exif IFD, but some
+    # writers (WebP especially) put it in IFD0; check both.
     tags['capture_date'] = (
         _parse_exif_datetime(exif_ifd.get(36867))
-        or _parse_exif_datetime(exif_ifd.get(36868)))
+        or _parse_exif_datetime(exif_ifd.get(36868))
+        or _parse_exif_datetime(exif_data.get(36867))
+        or _parse_exif_datetime(exif_data.get(36868)))
     tags['modified_date'] = _parse_exif_datetime(exif_data.get(306))
     if tags['capture_date']:
         tags['date_source'] = 'exif_original'
+
+    if not tags['capture_date']:
+        xmp_date = helper.parse_xmp_datetime(xmp)
+        if xmp_date:
+            tags['capture_date'] = xmp_date
+            tags['date_source'] = 'xmp'
 
     if not tags['capture_date'] and not tags['modified_date']:
         for key in ('Creation Time', 'creation_time', 'CreateDate',
@@ -520,7 +531,7 @@ def _read_video_tags(filepath):
 def _read_tags(assessment):
     if assessment.ext in ('jpg', 'jpeg'):
         return _read_jpeg_tags(assessment.filepath)
-    if assessment.ext in ('heic', 'png'):
+    if assessment.ext in ('heic', 'png', 'webp'):
         return _read_pil_tags(assessment.filepath)
     return _read_video_tags(assessment.filepath)
 

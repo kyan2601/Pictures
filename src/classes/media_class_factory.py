@@ -6,6 +6,7 @@ from src.classes.entities.M4VVideoEntry import M4VVideoEntry
 from src.classes.entities.MOVVideoEntry import MOVVideoEntry
 from src.classes.entities.MP4VideoEntry import MP4VideoEntry
 from src.classes.entities.PNGPictureEntry import PNGPictureEntry
+from src.classes.entities.WebPPictureEntry import WebPPictureEntry
 
 
 def create_media_entry(filepath):
@@ -20,6 +21,7 @@ def create_media_entry(filepath):
         'jpeg': JPEGPictureEntry,
         'png': PNGPictureEntry,
         'heic': HEICPictureEntry,
+        'webp': WebPPictureEntry,
 
         'mov': MOVVideoEntry,
         'mp4': MP4VideoEntry,

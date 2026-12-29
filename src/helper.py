@@ -299,3 +299,27 @@ def lat_long_to_address(lat, long):
     address = location.raw['address']
     # of interest: suburb, city, county, state, postcode, country
     return address
+
+
+_XMP_DATE_RE = re.compile(
+    r'(?:DateTimeOriginal|CreateDate|DateCreated)["\'>=\s]+'
+    r'(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})')
+
+
+def parse_xmp_datetime(xmp):
+    """Extract a capture datetime from an XMP packet (bytes or str).
+
+    Some exporters (notably for WebP) write XMP instead of EXIF.
+    Returns a naive datetime or None.
+    """
+    if not xmp:
+        return None
+    if isinstance(xmp, bytes):
+        xmp = xmp.decode('utf-8', errors='ignore')
+    match = _XMP_DATE_RE.search(xmp)
+    if not match:
+        return None
+    try:
+        return datetime.fromisoformat(match.group(1))
+    except ValueError:
+        return None
