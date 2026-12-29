@@ -71,7 +71,7 @@ def test_triage_classifies_webp(tmp_path):
     _webp(tmp_path / 'withexif.webp', exif=True)
     _webp(tmp_path / 'xmponly.webp', xmp=True)
     _webp(tmp_path / 'stripped.webp')
-    assessments, _dot, _live = classify_directory(str(tmp_path), now=NOW)
+    assessments, _dot, _live, _batch = classify_directory(str(tmp_path), now=NOW)
     by_name = {a.filename: a for a in assessments}
     assert by_name['withexif.webp'].media_type == 'picture'
     assert by_name['withexif.webp'].tier == 'probably-fine'  # no GPS

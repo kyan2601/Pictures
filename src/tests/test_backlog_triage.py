@@ -39,7 +39,7 @@ def _jpeg(path, color=(200, 100, 50), original=None, modified=None,
 
 
 def _classify(tmp_path):
-    assessments, dot_underscore, _live = classify_directory(
+    assessments, dot_underscore, _live, _batch = classify_directory(
         str(tmp_path), now=NOW)
     return {a.filename: a for a in assessments}, dot_underscore
 
@@ -415,7 +415,7 @@ class TestSummaryAndReport:
 
     def test_summary_counts(self, tmp_path):
         backlog = self._seed_backlog(tmp_path / 'new')
-        assessments, dot_underscore, live = classify_directory(
+        assessments, dot_underscore, live, _batch = classify_directory(
             str(backlog), now=NOW)
         s = summarize(assessments, dot_underscore,
                       live_photo_movies=len(live))
@@ -474,7 +474,7 @@ class TestSummaryAndReport:
         backlog = tmp_path / 'new'
         backlog.mkdir()
         (backlog / 'clip.mov').write_bytes(b'garbage' * 50)
-        assessments, _dot, live = classify_directory(
+        assessments, _dot, live, _batch = classify_directory(
             str(backlog), now=NOW)
         assert live == []
         assert [a.filename for a in assessments] == ['clip.mov']
@@ -529,6 +529,15 @@ def _summary(**overrides):
         'live_photo_movies': 30, 'dot_underscore': 4,
         'duplicate_groups': 3, 'duplicate_files': 6,
         'unsupported': ['notes.txt'],
+        'proposals': {
+            'high': {'count': 120, 'examples': [
+                {'filename': 'IMG_4501.jpg', 'proposed': '2026-07-14',
+                 'evidence': 'bracketed in IMG sequence'}]},
+            'medium': {'count': 80, 'examples': []},
+            'low': {'count': 40, 'examples': []},
+            'none': {'count': 20, 'examples': []},
+        },
+        'batch_stats': {'groups': 3, 'validated': 2},
     }
     s['by_form'][bt.FORM_FULL_CAPTURE] = {
         'count': 900, 'examples': ['IMG_5001.jpg'],
@@ -549,7 +558,8 @@ class TestDashboardRendering:
     def test_section_hierarchy_order(self):
         _, sections = _page_html(_summary())
         assert [sec['heading'] for sec in sections] == [
-            'Current state', 'Needs your attention', 'Metadata forms',
+            'Current state', 'Needs your attention', 'Proposed dates',
+            'Metadata forms',
             'Context', 'Details']
 
     def test_verdict_band_and_lane_cards(self):
@@ -627,3 +637,64 @@ class TestDashboardRendering:
         page, _ = _page_html(s)
         assert '<script>x</script>' not in page
         assert '&lt;script&gt;' in page
+
+
+class TestDateProposals:
+    def test_sequence_bracket_high_confidence(self, tmp_path):
+        _jpeg(tmp_path / 'IMG_4500.jpg', original='2026:07:14 10:00:00',
+              make='Apple', model='iPhone 15', gps=True)
+        _jpeg(tmp_path / 'IMG_4501.jpg')  # stripped
+        _jpeg(tmp_path / 'IMG_4502.jpg', original='2026:07:14 10:04:00',
+              make='Apple', model='iPhone 15', gps=True)
+        by_name, _ = _classify(tmp_path)
+        a = by_name['IMG_4501.jpg']
+        assert a.proposal_confidence == 'high'
+        assert a.proposed_date == datetime(2026, 7, 14, 10, 2)
+        assert 'IMG sequence' in a.proposal_evidence
+
+    def test_batch_bracket_validated_monotonic(self, tmp_path):
+        for n, day in [(1, 1), (2, 2), (4, 4), (5, 5)]:
+            _jpeg(tmp_path / f'Imports - {n} of 5.jpg',
+                  original=f'2026:07:{day:02d} 10:00:00',
+                  make='Apple', model='iPhone 15', gps=True)
+        _jpeg(tmp_path / 'Imports - 3 of 5.jpg')  # stripped
+        by_name, _ = _classify(tmp_path)
+        a = by_name['Imports - 3 of 5.jpg']
+        assert a.proposal_confidence == 'medium'  # 2-day bracket
+        assert a.proposed_date == datetime(2026, 7, 3, 10, 0)
+        assert 'batch' in a.proposal_evidence
+
+    def test_batch_not_monotonic_not_trusted(self, tmp_path):
+        # Anchors run backwards: ordering is not chronological, so no
+        # batch proposal may be made from it.
+        for n, day in [(1, 20), (2, 15), (4, 5), (5, 1)]:
+            _jpeg(tmp_path / f'Imports - {n} of 5.jpg',
+                  original=f'2026:07:{day:02d} 10:00:00',
+                  make='Apple', model='iPhone 15', gps=True)
+        _jpeg(tmp_path / 'Imports - 3 of 5.jpg')
+        by_name, _ = _classify(tmp_path)
+        assert by_name['Imports - 3 of 5.jpg'].proposed_date is None
+
+    def test_filename_date_proposal(self, tmp_path):
+        Image.new('RGB', (16, 16)).save(
+            tmp_path / 'Screenshot_20261101_090000.png')
+        by_name, _ = _classify(tmp_path)
+        a = by_name['Screenshot_20261101_090000.png']
+        assert a.proposal_confidence == 'high'
+        assert a.proposed_date == datetime(2026, 11, 1, 9, 0)
+
+    def test_save_date_is_upper_bound_only(self, tmp_path):
+        _jpeg(tmp_path / 'mmexport1766000000000.jpg')
+        by_name, _ = _classify(tmp_path)
+        a = by_name['mmexport1766000000000.jpg']
+        assert a.proposal_confidence == 'low'
+        assert a.proposed_date is None
+        assert a.proposal_range_end is not None
+        assert 'upper bound' in a.proposal_evidence
+
+    def test_safe_files_get_no_proposal(self, tmp_path):
+        _jpeg(tmp_path / 'IMG_4500.jpg', original='2026:07:14 10:00:00',
+              make='Apple', model='iPhone 15', gps=True)
+        by_name, _ = _classify(tmp_path)
+        assert by_name['IMG_4500.jpg'].proposed_date is None
+        assert by_name['IMG_4500.jpg'].proposal_confidence is None
