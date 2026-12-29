@@ -304,7 +304,6 @@ class FileAssessment:
     mtime: datetime = None
     filename_date: datetime = None
     sequence_number: int = None
-    is_live_photo_movie: bool = False
 
     @property
     def lane(self):
@@ -729,11 +728,13 @@ def _exact_duplicate_groups(assessments):
 
 
 def classify_directory(directory, now=None):
-    """Classify every file under `directory` (recursively, read-only).
+    """Classify every decision-bearing file under `directory`.
 
-    Returns (assessments, dot_underscore_count). Dot-underscore
-    (AppleDouble) files are counted but not classified: process-new
-    already sweeps them to backup.
+    Returns (assessments, dot_underscore_count, live_photo_movies).
+    Dot-underscore (AppleDouble) files and Live Photo movies are counted
+    but not classified: process-new already sweeps both to backup, and a
+    Live Photo movie needs no decision of its own -- its fate follows its
+    still. Lane counts therefore cover only files needing a decision.
     """
     now = now or datetime.now()
     filepaths = []
@@ -745,19 +746,18 @@ def classify_directory(directory, now=None):
             else:
                 filepaths.append(os.path.join(root, name))
 
-    assessments = [_classify_one(fp, now) for fp in sorted(filepaths)]
-
-    live_movies = set(helper.identify_live_photo_movies(
-        [a.filepath for a in assessments if a.media_type != 'unsupported']))
-    for assessment in assessments:
-        assessment.is_live_photo_movie = assessment.filepath in live_movies
+    live_photo_movies = helper.identify_live_photo_movies(filepaths)
+    live_set = set(live_photo_movies)
+    assessments = [_classify_one(fp, now) for fp in sorted(filepaths)
+                   if fp not in live_set]
 
     _apply_copy_day_clusters(assessments)
     _apply_sequence_breaks(assessments)
-    return assessments, dot_underscore
+    return assessments, dot_underscore, live_photo_movies
 
 
-def summarize(assessments, dot_underscore=0, duplicate_groups=None):
+def summarize(assessments, dot_underscore=0, live_photo_movies=0,
+              duplicate_groups=None):
     """Aggregate assessments into the report summary dict."""
     if duplicate_groups is None:
         duplicate_groups = _exact_duplicate_groups(assessments)
@@ -804,7 +804,7 @@ def summarize(assessments, dot_underscore=0, duplicate_groups=None):
         'by_ext': dict(sorted(by_ext.items(), key=lambda item: -item[1])),
         'with_gps': sum(1 for a in media if a.has_gps),
         'media_files': len(media),
-        'live_photo_movies': sum(1 for a in assessments if a.is_live_photo_movie),
+        'live_photo_movies': live_photo_movies,
         'dot_underscore': dot_underscore,
         'duplicate_groups': len(duplicate_groups),
         'duplicate_files': sum(len(g) for g in duplicate_groups),
@@ -834,8 +834,9 @@ class BacklogTriage:
         if not os.path.isdir(self.directory):
             print(f'Backlog directory does not exist: {self.directory}')
             return None
-        assessments, dot_underscore = self.scan(now=now)
-        summary = summarize(assessments, dot_underscore)
+        assessments, dot_underscore, live_photo_movies = self.scan(now=now)
+        summary = summarize(assessments, dot_underscore,
+                            live_photo_movies=len(live_photo_movies))
         self._print_summary(summary)
         page_path = GallerySite(constants.REVIEW_DIR).add_page(
             self.CATEGORY, 'index', 'Backlog Preflight',
@@ -843,6 +844,7 @@ class BacklogTriage:
         print(f'Page: {page_path}')
         summary['page_path'] = page_path
         summary['assessments'] = assessments
+        summary['live_photo_movie_paths'] = live_photo_movies
         return summary
 
     # ------------------------------------------------------------------
@@ -884,7 +886,8 @@ class BacklogTriage:
             print('By extension: '
                   + ', '.join(f"{e}={c}" for e, c in s['by_ext'].items()))
         print(f"GPS: {s['with_gps']}/{s['media_files']} media file(s)")
-        print(f"Live Photo movies: {s['live_photo_movies']}")
+        print(f"Live Photo movies: {s['live_photo_movies']} "
+              f"(excluded above; removed to backup at ingest)")
         print(f"Dot-underscore files: {s['dot_underscore']}")
         print(f"Exact duplicates within backlog: {s['duplicate_groups']} "
               f"group(s), {s['duplicate_files']} file(s) (count only, no action)")
@@ -922,7 +925,11 @@ class BacklogTriage:
     def _verdict_html(self, s):
         total = s['files']
         lanes = s['lanes']
-        if not total:
+        if not total and s['live_photo_movies']:
+            verdict = (f'<p class="verdict">No files need a decision — '
+                       f'only {s["live_photo_movies"]:,} Live Photo '
+                       f'movie(s), removed to backup at ingest.</p>')
+        elif not total:
             verdict = ('<p class="verdict">Backlog is empty — '
                        'nothing to triage.</p>')
         elif lanes['needs-review'] == 0 and lanes['problem'] == 0:
@@ -944,7 +951,9 @@ class BacklogTriage:
                f'{tiers[TIER_TRUSTED]:,} trusted · '
                f'{tiers[TIER_PROBABLY_FINE]:,} probably-fine · '
                f'{tiers[TIER_SUSPECT]:,} suspect · '
-               f'{tiers[TIER_PROBLEM]:,} problem.</p>')
+               f'{tiers[TIER_PROBLEM]:,} problem. '
+               f'{s["live_photo_movies"]:,} Live Photo movie(s) excluded '
+               f'from counts — removed to backup at ingest.</p>')
 
         lane_defs = [
             ('safe', 'good', 'Safe lane',
@@ -983,7 +992,7 @@ class BacklogTriage:
             f'<span><strong>{s["with_gps"]:,}/{s["media_files"]:,}</strong> '
             f'with GPS</span>'
             f'<span><strong>{s["live_photo_movies"]:,}</strong> '
-            f'Live Photo movies</span>'
+            f'Live Photo movies (excluded)</span>'
             f'<span><strong>{s["duplicate_groups"]:,}</strong> '
             f'exact-duplicate group(s)</span></div>')
         return (verdict + sub + stack
@@ -1121,7 +1130,8 @@ class BacklogTriage:
             ('GPS embedded',
              f'{s["with_gps"]:,} / {s["media_files"]:,} media '
              f'({self._pct_text(s["with_gps"], s["media_files"])})'),
-            ('Live Photo movies', f'{s["live_photo_movies"]:,}'),
+            ('Live Photo movies (excluded from counts)',
+             f'{s["live_photo_movies"]:,} — removed to backup at ingest'),
             ('Exact duplicates in backlog',
              f'{s["duplicate_groups"]:,} group(s), '
              f'{s["duplicate_files"]:,} file(s) — count only'),
