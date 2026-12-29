@@ -1,0 +1,3166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposed Dates — Pictures Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #17151a;
+  --surface: #201d24;
+  --surface-hover: #29252d;
+  --border: #322e38;
+  --text: #ede9e4;
+  --text-muted: #9891a0;
+  --accent: #4c7fd6;
+  --keep: #5fa575;
+  --remove: #c9605a;
+  --unsure: #d6a34c;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: 'Manrope', -apple-system, 'Segoe UI', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+header.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.9rem 1.75rem;
+  background: rgba(23, 21, 26, 0.94);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+}
+
+header.site-header .site-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.2rem;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+header.site-header .crumb-sep {
+  color: var(--text-muted);
+}
+
+header.site-header .crumb {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+header.site-header .crumb.current {
+  color: var(--text);
+}
+
+main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 1.75rem 4rem;
+}
+
+section.group, section.category {
+  margin-bottom: 2.75rem;
+}
+
+.group-heading, .category-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.group-count, .category-count {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.group-note {
+  margin: 0 0 1.1rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  max-width: 65ch;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .page-row { transition: none; }
+}
+
+.card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.card .thumb-link {
+  display: block;
+  aspect-ratio: 1 / 1;
+  background: #0f0e11;
+}
+
+.card .thumb-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card .meta {
+  padding: 0.55rem 0.65rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.card .filename {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card .label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.card .label {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--text);
+}
+
+.chip {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.chip.keep { color: var(--keep); background: color-mix(in srgb, var(--keep) 16%, transparent); }
+.chip.remove { color: var(--remove); background: color-mix(in srgb, var(--remove) 16%, transparent); }
+.chip.unsure { color: var(--unsure); background: color-mix(in srgb, var(--unsure) 16%, transparent); }
+
+/* index page */
+.page-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 720px;
+}
+
+.page-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.page-row:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.page-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.page-row .page-row-title {
+  font-weight: 600;
+}
+
+.page-row .page-row-meta {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.review-pending {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.page-row .chip {
+  flex-shrink: 0;
+}
+
+.completed-disclosure {
+  margin-top: 0.9rem;
+}
+
+.completed-disclosure summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.4rem 0.1rem;
+  list-style: none;
+}
+
+.completed-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.completed-disclosure summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: 0.4rem;
+  transition: transform 0.12s ease;
+}
+
+.completed-disclosure[open] summary::before {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .completed-disclosure summary::before { transition: none; }
+}
+
+.completed-disclosure summary:hover {
+  color: var(--text);
+}
+
+.completed-disclosure .page-list {
+  margin-top: 0.6rem;
+}
+
+.empty-state {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* compare pages (duplicate review) */
+body.compare main {
+  max-width: 1600px;
+}
+
+.compare .grid {
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 1.25rem;
+}
+
+.compare .card .thumb-link {
+  aspect-ratio: 4 / 3;
+}
+
+.compare .card .thumb-link img {
+  object-fit: contain;
+}
+
+.card .details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.85rem;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.card .suggestion {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.compare .card {
+  cursor: pointer;
+}
+
+.compare .card.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.compare .card[data-decision="keep"] { box-shadow: inset 0 0 0 2px var(--keep); }
+.compare .card[data-decision="remove"] { box-shadow: inset 0 0 0 2px var(--remove); }
+.compare .card[data-decision="unsure"] { box-shadow: inset 0 0 0 2px var(--unsure); }
+
+.decision-row {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0 0.65rem 0.7rem;
+  margin-top: auto;
+}
+
+.decision-btn {
+  flex: 1;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.35rem 0;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.decision-btn:hover { border-color: var(--accent); color: var(--text); }
+.decision-btn.active.keep { background: var(--keep); border-color: var(--keep); color: #101408; }
+.decision-btn.active.remove { background: var(--remove); border-color: var(--remove); color: #140f10; }
+.decision-btn.active.unsure { background: var(--unsure); border-color: var(--unsure); color: #141109; }
+
+.compare-toolbar {
+  position: sticky;
+  top: 61px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 1.75rem;
+  background: rgba(23, 21, 26, 0.94);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+
+.compare-toolbar .toolbar-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.compare-toolbar button {
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.compare-toolbar button:hover { border-color: var(--accent); }
+
+.compare-toolbar #copy-status { color: var(--keep); }
+
+.compare-help {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0.8rem 1.75rem 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.compare-group.current .group-heading { color: var(--accent); }
+
+.dash-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+}
+
+.stat-value {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 0.25rem;
+}
+
+.dash-sub {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  margin: 0 0 0.8rem;
+}
+
+.bars {
+  display: grid;
+  gap: 0.55rem;
+  max-width: 720px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 92px 1fr 52px;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+}
+
+.bar-name { color: var(--text-muted); }
+
+.bar-track {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--accent);
+}
+
+.bar-fill.good { background: var(--keep); }
+.bar-fill.ok { background: var(--unsure); }
+.bar-fill.low { background: var(--remove); }
+
+.bar-pct {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.82rem;
+  text-align: right;
+}
+
+/* Dashboard verdict + lanes (backlog preflight; reusable) */
+.verdict {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 0.35rem;
+  text-wrap: balance;
+}
+
+.verdict .v-good { color: var(--keep); }
+.verdict .v-ok { color: var(--unsure); }
+.verdict .v-low { color: var(--remove); }
+
+.verdict-sub {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin: 0 0 1.1rem;
+}
+
+.lane-stack {
+  display: flex;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+  margin-bottom: 0.55rem;
+}
+
+.lane-seg { display: block; height: 100%; min-width: 0; }
+.lane-seg.good { background: var(--keep); }
+.lane-seg.ok { background: var(--unsure); }
+.lane-seg.low { background: var(--remove); }
+
+.lane-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-bottom: 1.2rem;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  vertical-align: baseline;
+}
+
+.dot.good { background: var(--keep); }
+.dot.ok { background: var(--unsure); }
+.dot.low { background: var(--remove); }
+.dot.muted { background: var(--text-muted); }
+
+.lane-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.lane-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem 1.1rem;
+}
+
+.lane-card.good { border-top-color: var(--keep); }
+.lane-card.ok { border-top-color: var(--unsure); }
+.lane-card.low { border-top-color: var(--remove); }
+.lane-card.empty { opacity: 0.62; }
+
+.lane-count {
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.lane-card.good .lane-count { color: var(--keep); }
+.lane-card.ok .lane-count { color: var(--unsure); }
+.lane-card.low .lane-count { color: var(--remove); }
+
+.lane-name {
+  font-weight: 700;
+  margin-top: 0.15rem;
+}
+
+.lane-name .lane-pct {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-left: 0.45rem;
+}
+
+.lane-action {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  margin-top: 0.35rem;
+}
+
+
+/* Proposed dates: compact confidence cards + one-line example rows */
+.proposal-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.proposal-cards .lane-count { font-size: 1.7rem; }
+.lane-card.muted { border-top-color: var(--text-muted); }
+.lane-card.muted .lane-count { color: var(--text-muted); }
+
+.proposal-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.proposal-row {
+  display: grid;
+  grid-template-columns: 7.2rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.55rem 1rem;
+  border-left: 4px solid var(--text-muted);
+}
+.proposal-row + .proposal-row { border-top: 1px solid var(--border); }
+.proposal-row.good { border-left-color: var(--keep); }
+.proposal-row.ok { border-left-color: var(--unsure); }
+.proposal-date {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.proposal-row.good .proposal-date { color: var(--keep); }
+.proposal-row.ok .proposal-date { color: var(--unsure); }
+.proposal-row.muted .proposal-date { color: var(--text-muted); }
+.proposal-file { font-weight: 600; }
+.proposal-evidence {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.proposal-chip {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .proposal-cards { grid-template-columns: repeat(2, 1fr); }
+  .proposal-row { grid-template-columns: 6.4rem minmax(0, 1fr); }
+  .proposal-chip { display: none; }
+  .proposal-evidence { white-space: normal; }
+}
+
+.context-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.context-strip strong { color: var(--text); }
+
+/* Attention rows: one flagged reason per row, severity-coded */
+.attention-group-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 1.3rem 0 0.6rem;
+}
+
+.attention-group-title:first-child { margin-top: 0; }
+.attention-group-title.low { color: var(--remove); }
+.attention-group-title.ok { color: var(--unsure); }
+
+.attention-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.attention-row {
+  display: grid;
+  grid-template-columns: 5.8rem 1fr;
+  gap: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--text-muted);
+  border-radius: 6px;
+  padding: 0.8rem 1rem;
+}
+
+.attention-row.ok { border-left-color: var(--unsure); }
+.attention-row.low { border-left-color: var(--remove); }
+
+.attention-count {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: right;
+}
+
+.attention-row.ok .attention-count { color: var(--unsure); }
+.attention-row.low .attention-count { color: var(--remove); }
+
+.attention-share {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.attention-title { font-weight: 700; }
+
+.reason-code {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.05rem 0.35rem;
+  margin-left: 0.5rem;
+  white-space: nowrap;
+}
+
+.attention-desc {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-top: 0.15rem;
+  max-width: 75ch;
+}
+
+.attention-action {
+  font-size: 0.9rem;
+  margin-top: 0.3rem;
+}
+
+.attention-action::before {
+  content: "→ ";
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.examples {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 0.45rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.empty-note {
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 0.85rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.empty-note strong { color: var(--keep); }
+
+/* Wide labelled bars (metadata forms, months) */
+.bars.wide { max-width: 920px; }
+
+.bars.wide .bar-row {
+  grid-template-columns: minmax(180px, 300px) 1fr 104px;
+  align-items: start;
+}
+
+.bar-label-main { color: var(--text); font-weight: 700; }
+
+.bar-label-sub {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+  margin-top: 0.1rem;
+}
+
+.bar-label-code {
+  display: block;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.form-row.zero { opacity: 0.55; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+}
+
+.form-card.good { border-left-color: var(--keep); }
+.form-card.ok { border-left-color: var(--unsure); }
+.form-card.low { border-left-color: var(--remove); }
+.form-card.zero { opacity: 0.55; }
+
+.form-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.form-card-title { font-weight: 700; }
+
+.form-card-count {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.form-card .bar-track { margin: 0.55rem 0 0.6rem; }
+
+.form-card-desc {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.form-card-split {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 0.4rem;
+}
+
+/* Secondary context cards */
+.context-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.context-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem 1.1rem;
+}
+
+.context-card h3 {
+  margin: 0 0 0.7rem;
+  font-size: 0.95rem;
+}
+
+.context-card .bars { max-width: none; }
+
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.38rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.kv-row:last-child { border-bottom: none; }
+.kv-row .kv-label { color: var(--text-muted); }
+.kv-row .kv-value {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+details.dash-details {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+}
+
+details.dash-details summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+details.dash-details .dash-sub { margin-top: 0.7rem; }
+
+.filename-list {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .lane-cards { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .attention-row { grid-template-columns: 3.4rem 1fr; gap: 0.7rem; }
+  .bars.wide .bar-row { grid-template-columns: 1fr; gap: 0.3rem; }
+  .bars.wide .bar-pct { text-align: left; }
+  .verdict { font-size: 1.2rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title crumb" href="../index.html">Pictures Review</a>
+  <span class="crumb-sep">/</span>
+  <span class="crumb">Backlog</span>
+  <span class="crumb-sep">/</span>
+  <span class="crumb current">Proposed Dates</span>
+</header>
+
+<main>
+<section class="group">
+  <h2 class="group-heading">High confidence — bulk-approve candidates <span class="group-count">0 items</span></h2>
+  <p class="group-note">0 file(s). Proposals only — nothing is applied without approval.</p>
+</section>
+<section class="group">
+  <h2 class="group-heading">Medium confidence — review by session <span class="group-count">0 items</span></h2>
+  <p class="group-note">0 file(s). Proposals only — nothing is applied without approval.</p>
+</section>
+<section class="group">
+  <h2 class="group-heading">Low confidence / bound only — individual calls <span class="group-count">0 items</span></h2>
+  <p class="group-note">0 file(s). Proposals only — nothing is applied without approval.</p>
+</section>
+<section class="group">
+  <h2 class="group-heading">No proposal — needs session triage <span class="group-count">278 items</span></h2>
+  <p class="group-note">278 file(s). Proposals only — nothing is applied without approval.</p>
+  <div class="grid">
+    <a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110001.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/b1d64ba28242686b.jpg" alt="260110001.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110001.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110002.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/72fb10ed37863729.jpg" alt="260110002.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110002.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110003.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/9c81f9f6ddc82586.jpg" alt="260110003.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110003.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110004.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c72853aae38765b2.jpg" alt="260110004.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110004.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110005.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d41a9be080b852cc.jpg" alt="260110005.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110005.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110006.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/81621404de16bdca.jpg" alt="260110006.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110006.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110007.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c14f7f8919079c90.jpg" alt="260110007.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110007.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110008.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a2c06085e353256b.jpg" alt="260110008.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110008.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110009.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/76fd785dcdc3986b.jpg" alt="260110009.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110009.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110010.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/6f421ff1ef9aa5f2.jpg" alt="260110010.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110010.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110011.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/7fd1b8a147f5c6fb.jpg" alt="260110011.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110011.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110012.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c71ca446f25bf01a.jpg" alt="260110012.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110012.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110013.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/f1b003e18f4f08c8.jpg" alt="260110013.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110013.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110014.jpg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/64b592d7dc99bd79.jpg" alt="260110014.jpg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110014.jpg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110015.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a08d388cb71b0dea.jpg" alt="260110015.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110015.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110016.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/f1713278a8af2ca6.jpg" alt="260110016.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110016.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110017.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d6a084a5fc576e13.jpg" alt="260110017.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110017.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110018.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/681c13c351aab43c.jpg" alt="260110018.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110018.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110019.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/465f2d6547659038.jpg" alt="260110019.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110019.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110020.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/0b5dfc184cf55aee.jpg" alt="260110020.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110020.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110021.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/35d547f9e28614c2.jpg" alt="260110021.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110021.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>screenshot_like · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110022.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/6f3980cd5b4c54b4.jpg" alt="260110022.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110022.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/rhode_island_shared_album/260110023.jpeg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/acf26170b4084d5e.jpg" alt="260110023.jpeg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260110023.jpeg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/Hawaii%2012%EF%80%A22025/Hawaii%2012-2025%20-%2095%20of%20491.jpg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/0c70386b7e219aae.jpg" alt="Hawaii 12-2025 - 95 of 491.jpg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Hawaii 12-2025 - 95 of 491.jpg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%2082%20of%20283.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/f888d68432fb7aa7.jpg" alt="Imports - 82 of 283.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 82 of 283.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>screenshot_like · no_embedded_date, png_no_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%2083%20of%20283.png" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/34c8703528fcb370.jpg" alt="Imports - 83 of 283.png" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 83 of 283.png</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>screenshot_like · no_embedded_date, png_no_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%2084%20of%20283.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/3c2e4e083dcafed6.jpg" alt="Imports - 84 of 283.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 84 of 283.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>screenshot_like · no_embedded_date, png_no_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%2085%20of%20283.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c9e48081652faa23.jpg" alt="Imports - 85 of 283.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 85 of 283.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%2086%20of%20283.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/9137a89fd4be929e.jpg" alt="Imports - 86 of 283.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 86 of 283.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%2087%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d6d18f978575ebd4.jpg" alt="Imports - 87 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 87 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%2093%20of%20283.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/43c97e08e722f714.jpg" alt="Imports - 93 of 283.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 93 of 283.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%2094%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/e8036c1ec65198f0.jpg" alt="Imports - 94 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 94 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%2095%20of%20283.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/83ab0b501584a367.jpg" alt="Imports - 95 of 283.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 95 of 283.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%2096%20of%20283.M4V" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d5e7705a9ac04404.jpg" alt="Imports - 96 of 283.M4V" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 96 of 283.M4V</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20161%20of%20283.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/7a04abde9df3736d.jpg" alt="Imports - 161 of 283.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 161 of 283.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20162%20of%20283.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/ba51d7427bb68886.jpg" alt="Imports - 162 of 283.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 162 of 283.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20163%20of%20283.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/249d09192cfcc481.jpg" alt="Imports - 163 of 283.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 163 of 283.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20172%20of%20283.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/84436151126344a0.jpg" alt="Imports - 172 of 283.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 172 of 283.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20173%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/4da98b1d371c3a87.jpg" alt="Imports - 173 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 173 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20175%20of%20283.HEIC" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/469a0118867a20d8.jpg" alt="Imports - 175 of 283.HEIC" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 175 of 283.HEIC</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20176%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/2d2311512f99d12a.jpg" alt="Imports - 176 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 176 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20177%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c01b1f6e796867f1.jpg" alt="Imports - 177 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 177 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20178%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/5e2c7a54ec7a8065.jpg" alt="Imports - 178 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 178 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20179%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a4bf0a048dbbaf3e.jpg" alt="Imports - 179 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 179 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20180%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/31c80552e21db41d.jpg" alt="Imports - 180 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 180 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20181%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/58515c74744aa4c5.jpg" alt="Imports - 181 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 181 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20182%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/5eb55a88239be677.jpg" alt="Imports - 182 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 182 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20183%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/95e5a61647e61ab0.jpg" alt="Imports - 183 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 183 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20184%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/2d58805023666f4a.jpg" alt="Imports - 184 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 184 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20185%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/f35496fa96c6024a.jpg" alt="Imports - 185 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 185 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20186%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a47c1176eaf7c688.jpg" alt="Imports - 186 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 186 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20187%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/93cb4e05866b6345.jpg" alt="Imports - 187 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 187 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20188%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/ccd6e8c28b8ca8b8.jpg" alt="Imports - 188 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 188 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20189%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/9d5c251bbdc290eb.jpg" alt="Imports - 189 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 189 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20190%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/cf4600da8901b38f.jpg" alt="Imports - 190 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 190 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20191%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/9261ed4a336ef38e.jpg" alt="Imports - 191 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 191 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20192%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/df80b11c7db131f3.jpg" alt="Imports - 192 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 192 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20193%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/9d73b8dd70fab3cb.jpg" alt="Imports - 193 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 193 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20194%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/46646ef9b086d51c.jpg" alt="Imports - 194 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 194 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20195%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d5730acced78b643.jpg" alt="Imports - 195 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 195 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20196%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a340ed8ff05d8339.jpg" alt="Imports - 196 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 196 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20197%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/55a5774f70107092.jpg" alt="Imports - 197 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 197 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20198%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a9fc34034b82dd17.jpg" alt="Imports - 198 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 198 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20199%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/f763a56daf08b036.jpg" alt="Imports - 199 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 199 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20200%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/37d9c226945114b2.jpg" alt="Imports - 200 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 200 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20201%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/1d40cf8653fb38af.jpg" alt="Imports - 201 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 201 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20202%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d3ef47873b570046.jpg" alt="Imports - 202 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 202 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20203%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/5bdac139db6b0b20.jpg" alt="Imports - 203 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 203 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20204%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/1b0f17cca52cb694.jpg" alt="Imports - 204 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 204 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20205%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c0e3d40e50fc73bd.jpg" alt="Imports - 205 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 205 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20206%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/3aa7caebb44ed011.jpg" alt="Imports - 206 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 206 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20207%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/b0be49c25274ded8.jpg" alt="Imports - 207 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 207 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20208%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/7d32b44ffe0fa126.jpg" alt="Imports - 208 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 208 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20209%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/375f10566df2d356.jpg" alt="Imports - 209 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 209 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20210%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/84a8b4b10ab4bba8.jpg" alt="Imports - 210 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 210 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20211%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/f365da1abab83ead.jpg" alt="Imports - 211 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 211 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20212%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/65fc7fdac4fcce33.jpg" alt="Imports - 212 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 212 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20213%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/947457203af5a027.jpg" alt="Imports - 213 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 213 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20214%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/3d54d7f6023bc37e.jpg" alt="Imports - 214 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 214 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20215%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/8de566f13f238296.jpg" alt="Imports - 215 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 215 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20216%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/027320a301000e19.jpg" alt="Imports - 216 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 216 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20217%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/11ebb214963c2a96.jpg" alt="Imports - 217 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 217 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20218%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c79bed01d21bedb6.jpg" alt="Imports - 218 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 218 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20219%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/b3685919e6667f0d.jpg" alt="Imports - 219 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 219 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20220%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/2c6f0f97c4fa4cba.jpg" alt="Imports - 220 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 220 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20221%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/3798d561d8fbde61.jpg" alt="Imports - 221 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 221 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20222%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/1ba196459880139b.jpg" alt="Imports - 222 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 222 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20223%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c1d590828028c5cd.jpg" alt="Imports - 223 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 223 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20224%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/7698b3ba305cfb0a.jpg" alt="Imports - 224 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 224 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20225%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c8e773798abbf051.jpg" alt="Imports - 225 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 225 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20226%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/80578ddea05c0442.jpg" alt="Imports - 226 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 226 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20227%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c6148e12e5480943.jpg" alt="Imports - 227 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 227 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20228%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/230ffb90d10878d5.jpg" alt="Imports - 228 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 228 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20229%20of%20283.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/fae67d530528eebc.jpg" alt="Imports - 229 of 283.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 229 of 283.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20230%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/e9a86e2b081c461c.jpg" alt="Imports - 230 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 230 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20231%20of%20283.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/97b3dd6064afd95a.jpg" alt="Imports - 231 of 283.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 231 of 283.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20232%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/82177f8328cdeda6.jpg" alt="Imports - 232 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 232 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20233%20of%20283.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/3e6c02af8f9dfcfc.jpg" alt="Imports - 233 of 283.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 233 of 283.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>screenshot_like · no_embedded_date, png_no_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20239%20of%20283.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/b82577cbdaf252fc.jpg" alt="Imports - 239 of 283.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 239 of 283.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20240%20of%20283.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/629282563e13dcbc.jpg" alt="Imports - 240 of 283.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 240 of 283.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20241%20of%20283.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/53452011ff32ad2a.jpg" alt="Imports - 241 of 283.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 241 of 283.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20242%20of%20283.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/030db7e8857ddd2c.jpg" alt="Imports - 242 of 283.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 242 of 283.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20243%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/b216985296076e3e.jpg" alt="Imports - 243 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 243 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20244%20of%20283.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/35466f721721bf0d.jpg" alt="Imports - 244 of 283.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 244 of 283.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new/Imports%20-%20249%20of%20283.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/717e4d0f51ab0ee2.jpg" alt="Imports - 249 of 283.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 249 of 283.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new2/Imports%20-%2085%20of%2085.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a9da707bf9ff5a3a.jpg" alt="Imports - 85 of 85.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 85 of 85.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new3/Imports%20-%2024%20of%2095.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/42a179bc5ac15e57.jpg" alt="Imports - 24 of 95.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 24 of 95.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new3/Imports%20-%2068%20of%2095.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/24d3c99a71b75159.jpg" alt="Imports - 68 of 95.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 68 of 95.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new3/Imports%20-%2077%20of%2095.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/f87b5441b1d52b66.jpg" alt="Imports - 77 of 95.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 77 of 95.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new3/Imports%20-%2078%20of%2095.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/75a2323ebd2d724c.jpg" alt="Imports - 78 of 95.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 78 of 95.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new3/Imports%20-%2080%20of%2095.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/62f2258d148f9b18.jpg" alt="Imports - 80 of 95.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 80 of 95.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new3/Imports%20-%2081%20of%2095.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/eb32d4d61b182406.jpg" alt="Imports - 81 of 95.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 81 of 95.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new3/Imports%20-%2086%20of%2095.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/63515a07aa7321fc.jpg" alt="Imports - 86 of 95.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 86 of 95.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new3/Imports%20-%2093%20of%2095.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/6ae8c64473ede043.jpg" alt="Imports - 93 of 95.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 93 of 95.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new3/Imports%20-%2095%20of%2095.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/81bd11fb5b85901a.jpg" alt="Imports - 95 of 95.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 95 of 95.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new4/Imports%20-%201%20of%2011.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/9bbb394d799a6228.jpg" alt="Imports - 1 of 11.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 1 of 11.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new4/Imports%20-%209%20of%2011.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d6875e2f91a0ad56.jpg" alt="Imports - 9 of 11.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 9 of 11.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new4/Imports%20-%2010%20of%2011.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/9584d8a8e89c7e36.jpg" alt="Imports - 10 of 11.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 10 of 11.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new4/Imports%20-%2011%20of%2011.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/e034676d84915860.jpg" alt="Imports - 11 of 11.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 11 of 11.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new4/260711.jpg" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/3fb1c188a50f0262.jpg" alt="260711.jpg" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">260711.jpg</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new5/Imports%20-%20294%20of%20306.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/fdf9cf27968a8bbd.jpg" alt="Imports - 294 of 306.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 294 of 306.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new5/Imports%20-%20295%20of%20306.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/87d26c975f75162d.jpg" alt="Imports - 295 of 306.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 295 of 306.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new5/Imports%20-%20296%20of%20306.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/1a843152f3f4da87.jpg" alt="Imports - 296 of 306.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 296 of 306.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%204%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/029ff684a4c1aae7.jpg" alt="Imports - 4 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 4 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%205%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/813711b3b9e67252.jpg" alt="Imports - 5 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 5 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%2078%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/2a644c2599824ca8.jpg" alt="Imports - 78 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 78 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%2079%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/794f0b7c2e403bf6.jpg" alt="Imports - 79 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 79 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>screenshot_like · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%2080%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/3dd01d82eb9a25a0.jpg" alt="Imports - 80 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 80 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>screenshot_like · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%2081%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d2ce99c589f78561.jpg" alt="Imports - 81 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 81 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>screenshot_like · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%2082%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/edfe849f8f3aa15c.jpg" alt="Imports - 82 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 82 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20171%20of%20222.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c74ab146aadd6916.jpg" alt="Imports - 171 of 222.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 171 of 222.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20175%20of%20222.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/ced41eed94ed56a0.jpg" alt="Imports - 175 of 222.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 175 of 222.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20180%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/6a03df44a2507e40.jpg" alt="Imports - 180 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 180 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20181%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/8f7ac64bb2b74d2d.jpg" alt="Imports - 181 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 181 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20179%20of%20222.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/1a95b5b84af9e774.jpg" alt="Imports - 179 of 222.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 179 of 222.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20182%20of%20222.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/6e6d9f029a52fa12.jpg" alt="Imports - 182 of 222.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 182 of 222.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20185%20of%20222.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d2cda597e5e3b634.jpg" alt="Imports - 185 of 222.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 185 of 222.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20186%20of%20222.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/62951d45c035a5b4.jpg" alt="Imports - 186 of 222.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 186 of 222.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20194%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/2fb36fcc0e3c0fae.jpg" alt="Imports - 194 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 194 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20195%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/397cf6f9122660c5.jpg" alt="Imports - 195 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 195 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20202%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/9d2d8b8dfc50d507.jpg" alt="Imports - 202 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 202 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20203%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/0b339e3fcc71ec65.jpg" alt="Imports - 203 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 203 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20216%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/0a146fa346acf846.jpg" alt="Imports - 216 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 216 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20217%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/5011414065c02464.jpg" alt="Imports - 217 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 217 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20218%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/1e0d6af880833967.jpg" alt="Imports - 218 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 218 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20219%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/63e2e7f1e1f3023b.jpg" alt="Imports - 219 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 219 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20220%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/56463faf521de2dd.jpg" alt="Imports - 220 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 220 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new6/Imports%20-%20221%20of%20222.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c5706181bcd96717.jpg" alt="Imports - 221 of 222.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 221 of 222.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%2013%20of%20270.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/30ccac7e758f938a.jpg" alt="Imports - 13 of 270.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 13 of 270.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%2042%20of%20270.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/66fd2fe32749cc3c.jpg" alt="Imports - 42 of 270.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 42 of 270.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%2091%20of%20270.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/4adb02e36359d5f6.jpg" alt="Imports - 91 of 270.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 91 of 270.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%2092%20of%20270.HEIC" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/7323ede8e99b5a6f.jpg" alt="Imports - 92 of 270.HEIC" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 92 of 270.HEIC</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%2093%20of%20270.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/bf04be78e8778988.jpg" alt="Imports - 93 of 270.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 93 of 270.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%2094%20of%20270.HEIC" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/e841938aaf58c55a.jpg" alt="Imports - 94 of 270.HEIC" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 94 of 270.HEIC</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%20238%20of%20270.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/72a2f452172d49f7.jpg" alt="Imports - 238 of 270.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 238 of 270.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%20240%20of%20270.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d969e73cdb25e2e0.jpg" alt="Imports - 240 of 270.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 240 of 270.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%20241%20of%20270.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/0e86dcab8b4897da.jpg" alt="Imports - 241 of 270.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 241 of 270.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%20242%20of%20270.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/de3d0b1dc0a045ca.jpg" alt="Imports - 242 of 270.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 242 of 270.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%20243%20of%20270.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a9f1623a5dd43f52.jpg" alt="Imports - 243 of 270.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 243 of 270.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%20244%20of%20270.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/09e9f8655aa6a454.jpg" alt="Imports - 244 of 270.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 244 of 270.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%20254%20of%20270.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/6aa9c142bbd47676.jpg" alt="Imports - 254 of 270.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 254 of 270.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%20255%20of%20270.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/40929cbdc5154a13.jpg" alt="Imports - 255 of 270.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 255 of 270.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>screenshot_like · no_embedded_date, png_no_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new7/Imports%20-%20270%20of%20270.WEBP" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/65ad6d1a9e1be674.jpg" alt="Imports - 270 of 270.WEBP" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 270 of 270.WEBP</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%202%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/3c60958d9d60fe0e.jpg" alt="Imports - 2 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 2 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%203%20of%20334.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/775d5afe36ab4974.jpg" alt="Imports - 3 of 334.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 3 of 334.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%204%20of%20334.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a17351f5e6e1912b.jpg" alt="Imports - 4 of 334.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 4 of 334.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%2019%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/b93c3c055399b365.jpg" alt="Imports - 19 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 19 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%2020%20of%20334.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a9a6c2d0bf52a00f.jpg" alt="Imports - 20 of 334.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 20 of 334.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>screenshot_like · no_embedded_date, png_no_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%2071%20of%20334.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/6b8107a375360d9b.jpg" alt="Imports - 71 of 334.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 71 of 334.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%2087%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/ffc94e014a379d21.jpg" alt="Imports - 87 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 87 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%2088%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/98e5de16a8387048.jpg" alt="Imports - 88 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 88 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20100%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a99945081617e5e1.jpg" alt="Imports - 100 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 100 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20101%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/bc022580f53113d1.jpg" alt="Imports - 101 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 101 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20102%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/b7613518ec44e95e.jpg" alt="Imports - 102 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 102 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20103%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/ef1e580573bbcb86.jpg" alt="Imports - 103 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 103 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20104%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/5861651c877ae7d1.jpg" alt="Imports - 104 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 104 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20105%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/7ab5e030011ad537.jpg" alt="Imports - 105 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 105 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20142%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/ec185de419b31962.jpg" alt="Imports - 142 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 142 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20143%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/70ddf91379a89405.jpg" alt="Imports - 143 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 143 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20144%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/f10380a2084b88ee.jpg" alt="Imports - 144 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 144 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20145%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/087cd6682b06838a.jpg" alt="Imports - 145 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 145 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20146%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/177566efc6532b8d.jpg" alt="Imports - 146 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 146 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20147%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/ea5f9901bfd5d002.jpg" alt="Imports - 147 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 147 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20148%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/21b8df214a432a3f.jpg" alt="Imports - 148 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 148 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20149%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d38d08e66446ee22.jpg" alt="Imports - 149 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 149 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20150%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c6999e2fea6b4eee.jpg" alt="Imports - 150 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 150 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20151%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/dc157bf56de2a73e.jpg" alt="Imports - 151 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 151 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20152%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/7751ec298ec0bede.jpg" alt="Imports - 152 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 152 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20165%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/477b2ba56771be69.jpg" alt="Imports - 165 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 165 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>screenshot_like · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20171%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/ce6c4aa9df7b1d9e.jpg" alt="Imports - 171 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 171 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20172%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d228da666cdc6dbd.jpg" alt="Imports - 172 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 172 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20173%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d6d84cc86b57de82.jpg" alt="Imports - 173 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 173 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20174%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/64a617b1a526e34d.jpg" alt="Imports - 174 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 174 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20175%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/0f404db58122c6ea.jpg" alt="Imports - 175 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 175 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20176%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/aff3c68529d8e444.jpg" alt="Imports - 176 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 176 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20205%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d9a265baf03296b0.jpg" alt="Imports - 205 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 205 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20206%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/8b3172a4bb2b62d5.jpg" alt="Imports - 206 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 206 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20207%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/826a821e1283605f.jpg" alt="Imports - 207 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 207 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20208%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c8c993a7e1a3b328.jpg" alt="Imports - 208 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 208 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20209%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/b0f86e2a2fbc3283.jpg" alt="Imports - 209 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 209 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20210%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/bc89d6477d056a96.jpg" alt="Imports - 210 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 210 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20211%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/549b02fef68ff568.jpg" alt="Imports - 211 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 211 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20212%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/fb1a3cef727ca306.jpg" alt="Imports - 212 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 212 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20213%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/0bcfe300ea2c4c35.jpg" alt="Imports - 213 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 213 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20254%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/682e3dab238f424c.jpg" alt="Imports - 254 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 254 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20255%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/8c2a3a0e2b49a939.jpg" alt="Imports - 255 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 255 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20256%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/eed07717ca772365.jpg" alt="Imports - 256 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 256 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20257%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/e895a78676bac954.jpg" alt="Imports - 257 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 257 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20258%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/059bacdc02771109.jpg" alt="Imports - 258 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 258 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20259%20of%20334.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a759869c06f7c59b.jpg" alt="Imports - 259 of 334.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 259 of 334.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20260%20of%20334.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/129fc1a2d27a1a0f.jpg" alt="Imports - 260 of 334.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 260 of 334.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20261%20of%20334.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/9afd3ff1972cd3b2.jpg" alt="Imports - 261 of 334.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 261 of 334.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20262%20of%20334.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/8f5d3c2124651409.jpg" alt="Imports - 262 of 334.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 262 of 334.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20263%20of%20334.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/f4956b3c13761c7f.jpg" alt="Imports - 263 of 334.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 263 of 334.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20264%20of%20334.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/beccef82c01fac42.jpg" alt="Imports - 264 of 334.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 264 of 334.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20265%20of%20334.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/6a7fe9b74209d273.jpg" alt="Imports - 265 of 334.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 265 of 334.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20266%20of%20334.JPEG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/f0cc262c934dca41.jpg" alt="Imports - 266 of 334.JPEG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 266 of 334.JPEG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20267%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/30b8f2a5fb878752.jpg" alt="Imports - 267 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 267 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20268%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d658bb6c6db3a113.jpg" alt="Imports - 268 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 268 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20269%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/68b034d848c8c9c1.jpg" alt="Imports - 269 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 269 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20275%20of%20334.PNG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/853eb251698f7119.jpg" alt="Imports - 275 of 334.PNG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 275 of 334.PNG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>save_time_stamped · no_camera_fingerprint, no_gps, save_time_stamped</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20278%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/ebd45c91bf9e73cc.jpg" alt="Imports - 278 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 278 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20279%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/91dc953a3c75a6b6.jpg" alt="Imports - 279 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 279 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20280%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/2aab8341657299cb.jpg" alt="Imports - 280 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 280 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20281%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/8db7f0f34f2fb915.jpg" alt="Imports - 281 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 281 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20282%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/0892fd9c0f33cb64.jpg" alt="Imports - 282 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 282 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20283%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/f9040fcfbcf07261.jpg" alt="Imports - 283 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 283 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20284%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/ce8e2e7b08a95c14.jpg" alt="Imports - 284 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 284 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20285%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/2de80c40d0f0e467.jpg" alt="Imports - 285 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 285 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20286%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/6d79209ed3d0258a.jpg" alt="Imports - 286 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 286 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20287%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/1146df7f2772360b.jpg" alt="Imports - 287 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 287 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20288%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c0dcb1df57ca8832.jpg" alt="Imports - 288 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 288 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20289%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/f645f39116da034d.jpg" alt="Imports - 289 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 289 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20290%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/51804dc060dbaaa7.jpg" alt="Imports - 290 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 290 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20291%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/36165a7bb1da52a5.jpg" alt="Imports - 291 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 291 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20292%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/e6e88a2c461f5b19.jpg" alt="Imports - 292 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 292 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20293%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/2a39761edf6e90c2.jpg" alt="Imports - 293 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 293 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20294%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/df995c690cf459f6.jpg" alt="Imports - 294 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 294 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20295%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/8e119dee20b862ae.jpg" alt="Imports - 295 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 295 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20296%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/3cfd245a8436feb5.jpg" alt="Imports - 296 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 296 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20297%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/960df466663d4697.jpg" alt="Imports - 297 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 297 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20298%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/0ac9f93b80ee96b4.jpg" alt="Imports - 298 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 298 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20299%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/dd76f870c1736130.jpg" alt="Imports - 299 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 299 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20300%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/929ea56b41adfabd.jpg" alt="Imports - 300 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 300 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20301%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/7f3e350894fa619d.jpg" alt="Imports - 301 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 301 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20302%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/388e1ddd4ce5996a.jpg" alt="Imports - 302 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 302 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20303%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/9a84f9ecca97b5ec.jpg" alt="Imports - 303 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 303 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20304%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/4df48ea3ec625d8b.jpg" alt="Imports - 304 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 304 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20305%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/7a64cd8566fdc897.jpg" alt="Imports - 305 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 305 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20306%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/21e9eb1b37992529.jpg" alt="Imports - 306 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 306 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20307%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/8d442ccd5b68fefe.jpg" alt="Imports - 307 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 307 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20308%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/1bee46fe2dc70486.jpg" alt="Imports - 308 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 308 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20309%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/0581714c25b1659c.jpg" alt="Imports - 309 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 309 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20310%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/1bbc0f4a281f43b5.jpg" alt="Imports - 310 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 310 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20311%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/ccd34adf68116423.jpg" alt="Imports - 311 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 311 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20312%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/0721385960d9aba6.jpg" alt="Imports - 312 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 312 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20313%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/9aa9950e9986d983.jpg" alt="Imports - 313 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 313 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20314%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/6fd9318f625143de.jpg" alt="Imports - 314 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 314 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20315%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/fb221c06b14b4363.jpg" alt="Imports - 315 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 315 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20316%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/da9b0f232ad7c7b2.jpg" alt="Imports - 316 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 316 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20317%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/aaea40cc40005a5f.jpg" alt="Imports - 317 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 317 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20318%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/b2127e1640768326.jpg" alt="Imports - 318 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 318 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20319%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/2f18f1e40dda7d4d.jpg" alt="Imports - 319 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 319 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20320%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/586e2d6c279e357c.jpg" alt="Imports - 320 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 320 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20321%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a0c41b80ddc39762.jpg" alt="Imports - 321 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 321 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20322%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/cf6e95e065792f05.jpg" alt="Imports - 322 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 322 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20323%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/cb68c4348d3474ae.jpg" alt="Imports - 323 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 323 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20324%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/4bfe968091bff509.jpg" alt="Imports - 324 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 324 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20325%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/ea486a0bad344e11.jpg" alt="Imports - 325 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 325 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20326%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d401d67e322dc012.jpg" alt="Imports - 326 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 326 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20327%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/bdc32c52acf50cf8.jpg" alt="Imports - 327 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 327 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20328%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/f203b77f3bab9df7.jpg" alt="Imports - 328 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 328 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20329%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/e692e3b2e64e10fb.jpg" alt="Imports - 329 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 329 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20330%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/8dd107c7e3af42f2.jpg" alt="Imports - 330 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 330 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20331%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a75ba419f6d2eb9d.jpg" alt="Imports - 331 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 331 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20332%20of%20334.JPG" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/c0ccb1b286f85085.jpg" alt="Imports - 332 of 334.JPG" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 332 of 334.JPG</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>partial_embedded · no_embedded_date, copy_day_cluster</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20333%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/a282bc19c8e79691.jpg" alt="Imports - 333 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 333 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+<a class="card" href="file:///F:/Pictures/new/new8/Imports%20-%20334%20of%20334.MP4" target="_blank" rel="noopener">
+  <span class="thumb-link"><img src="../thumbnails/d3e8deaa17a1e939.jpg" alt="Imports - 334 of 334.MP4" loading="lazy"></span>
+  <span class="meta">
+    <span class="filename">Imports - 334 of 334.MP4</span>
+    <div class="label-row"><span class="label">no proposal</span></div>
+    <div class="details"><span>stripped · no_embedded_date</span></div>
+  </span>
+</a>
+  </div>
+</section>
+</main>
+
+</body>
+</html>

@@ -1,8 +1,14 @@
 [
   {
+    "page_id": "proposals",
+    "title": "Proposed Dates",
+    "item_count": 278,
+    "updated_at": "2026-12-28T23:53:18"
+  },
+  {
     "page_id": "index",
     "title": "Backlog Preflight",
     "item_count": 0,
-    "updated_at": "2026-12-28T19:38:36"
+    "updated_at": "2026-12-28T23:52:16"
   }
 ]
