@@ -30,6 +30,7 @@ class PictureExtension(Enum):
     JPG = "jpg"
     PNG = "png"
     HEIC = "heic"
+    WEBP = "webp"
 
 
 class VideoExtension(Enum):
