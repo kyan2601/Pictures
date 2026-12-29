@@ -648,6 +648,67 @@ body.compare main {
   margin-top: 0.35rem;
 }
 
+
+/* Proposed dates: compact confidence cards + one-line example rows */
+.proposal-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.proposal-cards .lane-count { font-size: 1.7rem; }
+.lane-card.muted { border-top-color: var(--text-muted); }
+.lane-card.muted .lane-count { color: var(--text-muted); }
+
+.proposal-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.proposal-row {
+  display: grid;
+  grid-template-columns: 7.2rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.55rem 1rem;
+  border-left: 4px solid var(--text-muted);
+}
+.proposal-row + .proposal-row { border-top: 1px solid var(--border); }
+.proposal-row.good { border-left-color: var(--keep); }
+.proposal-row.ok { border-left-color: var(--unsure); }
+.proposal-date {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.proposal-row.good .proposal-date { color: var(--keep); }
+.proposal-row.ok .proposal-date { color: var(--unsure); }
+.proposal-row.muted .proposal-date { color: var(--text-muted); }
+.proposal-file { font-weight: 600; }
+.proposal-evidence {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.proposal-chip {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .proposal-cards { grid-template-columns: repeat(2, 1fr); }
+  .proposal-row { grid-template-columns: 6.4rem minmax(0, 1fr); }
+  .proposal-chip { display: none; }
+  .proposal-evidence { white-space: normal; }
+}
+
 .context-strip {
   display: flex;
   flex-wrap: wrap;
