@@ -39,7 +39,8 @@ def _jpeg(path, color=(200, 100, 50), original=None, modified=None,
 
 
 def _classify(tmp_path):
-    assessments, dot_underscore = classify_directory(str(tmp_path), now=NOW)
+    assessments, dot_underscore, _live = classify_directory(
+        str(tmp_path), now=NOW)
     return {a.filename: a for a in assessments}, dot_underscore
 
 
@@ -381,15 +382,20 @@ class TestSummaryAndReport:
 
     def test_summary_counts(self, tmp_path):
         backlog = self._seed_backlog(tmp_path / 'new')
-        assessments, dot_underscore = classify_directory(
+        assessments, dot_underscore, live = classify_directory(
             str(backlog), now=NOW)
-        s = summarize(assessments, dot_underscore)
-        assert s['files'] == 7
-        assert s['pictures'] == 5 and s['videos'] == 1
+        s = summarize(assessments, dot_underscore,
+                      live_photo_movies=len(live))
+        # The IMG_5001.mov Live Photo movie is excluded from every
+        # decision count (even though it is corrupt): lanes cover only
+        # files needing a decision.
+        assert s['files'] == 6
+        assert s['pictures'] == 5 and s['videos'] == 0
         assert s['lanes']['safe'] == 3          # 5001 + duplicate pair
         assert s['lanes']['needs-review'] == 2  # no-EXIF + screenshot
-        assert s['lanes']['problem'] == 2       # corrupt mov + txt
+        assert s['lanes']['problem'] == 1       # txt only
         assert s['live_photo_movies'] == 1
+        assert [os.path.basename(fp) for fp in live] == ['IMG_5001.mov']
         assert s['dot_underscore'] == 1
         assert s['duplicate_groups'] == 1 and s['duplicate_files'] == 2
         assert s['unsupported'] == ['readme.txt']
@@ -399,11 +405,11 @@ class TestSummaryAndReport:
         assert s['with_gps'] == 3
         # Metadata-form distribution: duplicate pair + 5001 are full
         # capture form, no-EXIF is stripped, PNG is screenshot-like,
-        # corrupt/unsupported are unknown form.
+        # unsupported is unknown form.
         assert s['by_form'][bt.FORM_FULL_CAPTURE]['count'] == 3
         assert s['by_form'][bt.FORM_STRIPPED]['count'] == 1
         assert s['by_form'][bt.FORM_SCREENSHOT_LIKE]['count'] == 1
-        assert s['by_form'][bt.FORM_UNKNOWN]['count'] == 2
+        assert s['by_form'][bt.FORM_UNKNOWN]['count'] == 1
         assert s['by_form'][bt.FORM_SAVE_TIME_STAMPED]['count'] == 0
         assert s['by_form'][bt.FORM_FULL_CAPTURE]['lanes']['safe'] == 3
 
@@ -424,8 +430,32 @@ class TestSummaryAndReport:
         assert 'Backlog' in index_html
         out = capsys.readouterr().out
         assert 'needs-review (suspect)' in out
+        assert 'Live Photo movies: 1 (excluded above' in out
+        assert 'Live Photo movies (excluded)' in page_html
         assert 'Metadata forms' in out
         assert 'full_embedded_capture: 3' in out
+
+    def test_orphan_mov_counts_as_video(self, tmp_path):
+        # A .mov with no matching still is a real clip, not a Live
+        # Photo movie: it stays in the decision counts.
+        backlog = tmp_path / 'new'
+        backlog.mkdir()
+        (backlog / 'clip.mov').write_bytes(b'garbage' * 50)
+        assessments, _dot, live = classify_directory(
+            str(backlog), now=NOW)
+        assert live == []
+        assert [a.filename for a in assessments] == ['clip.mov']
+
+    def test_only_live_photo_movies(self, tmp_root):
+        backlog = tmp_root / 'new'
+        backlog.mkdir()
+        _jpeg(backlog / 'IMG_6001.jpg', original='2026:11:02 10:00:00',
+              make='Apple', model='iPhone 15', gps=True)
+        (backlog / 'IMG_6001.mov').write_bytes(b'garbage' * 50)
+        summary = BacklogTriage(directory=str(backlog)).report(now=NOW)
+        assert summary['files'] == 1
+        assert summary['live_photo_movies'] == 1
+        assert summary['lanes']['safe'] == 1
 
     def test_report_missing_directory(self, tmp_root, capsys):
         assert BacklogTriage(
