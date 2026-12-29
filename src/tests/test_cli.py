@@ -29,7 +29,7 @@ class TestProcessNew:
         cli.main(['process-new'])
 
         assert len(fake.instances) == 1
-        assert fake.instances[0].kwargs == {'dry_run': True, 'directory': None}
+        assert fake.instances[0].kwargs == {'dry_run': True, 'directory': None, 'only_safe': True}
         assert fake.instances[0].run_calls == [((), {})]
 
     def test_execute_flag_disables_dry_run(self, monkeypatch):
@@ -38,7 +38,7 @@ class TestProcessNew:
 
         cli.main(['process-new', '--execute'])
 
-        assert fake.instances[0].kwargs == {'dry_run': False, 'directory': None}
+        assert fake.instances[0].kwargs == {'dry_run': False, 'directory': None, 'only_safe': True}
 
     def test_directory_flag_is_passed_through(self, monkeypatch):
         fake = _fresh_fake_class()
@@ -46,7 +46,7 @@ class TestProcessNew:
 
         cli.main(['process-new', '--directory', 'new/some_import'])
 
-        assert fake.instances[0].kwargs == {'dry_run': True, 'directory': 'new/some_import'}
+        assert fake.instances[0].kwargs == {'dry_run': True, 'directory': 'new/some_import', 'only_safe': True}
 
 
 class TestCleanup:
