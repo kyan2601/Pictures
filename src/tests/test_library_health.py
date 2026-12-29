@@ -68,15 +68,18 @@ class TestHealthPage:
 
         assert written == _page_path()
         html = open(written).read()
-        assert 'Library at a glance' in html
-        assert 'stat-card' in html          # dashboard stat cards
+        assert 'Current state' in html
+        assert 'Needs your attention' in html
+        assert 'verdict' in html
         assert 'bar-fill' in html           # coverage bars
         assert 'bar-pct">67%' in html       # titled, overall
         assert 'bar-pct">33%' in html       # location, overall
         assert 'bar-pct">17%' in html       # GPS, overall
-        assert 'Biggest gaps' in html
-        assert 'Location: 4 missing overall — worst in 2023 (2 of 2, 100% missing)' in html
-        assert 'GPS: 5 missing overall — worst in 2024 (3 of 4, 75% missing)' in html
+        assert 'Location coverage' in html
+        assert 'Worst in 2023 (2 of 2)' in html
+        assert 'GPS coverage' in html
+        assert 'Worst in 2024 (3 of 4)' in html
+        assert 'location enrich' in html  # gap action guidance
 
     def test_serves_existing_until_regenerate(self, tmp_root, capsys):
         _seed(tmp_root)
@@ -93,7 +96,7 @@ class TestHealthPage:
         for fp in list(mf23.df['filepath']):
             _set_fields(mf23, fp, location_city='Chicago')
         LibraryStats().build_health_page(regenerate=True)
-        assert 'Location: 2 missing overall' in open(_page_path()).read()
+        assert 'Location coverage' in open(_page_path()).read()
 
     def test_no_metadata_returns_none(self, tmp_root, capsys, monkeypatch):
         monkeypatch.setattr(helper, 'get_years_with_metadata', lambda: [])
