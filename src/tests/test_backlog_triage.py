@@ -312,6 +312,39 @@ class TestVideoTags:
         assert a.date_source == 'creation_time'
         assert a.has_gps and a.camera == 'Google Pixel 8'
 
+    def test_m4v_quicktime_tags(self, tmp_path, monkeypatch):
+        # M4V is an MP4-family container; Apple-written files carry
+        # QuickTime tags instead of generic creation_time.
+        (tmp_path / 'Imports - 96 of 283.m4v').write_bytes(b'\x00' * 100)
+        monkeypatch.setattr(bt.ffmpeg, 'probe', lambda fp: {
+            'streams': [{'codec_type': 'video', 'width': 1920,
+                         'height': 1080, 'tags': {}}],
+            'format': {'tags': {
+                'com.apple.quicktime.creationdate':
+                    '2026-10-05T14:30:00-0400',
+                'com.apple.quicktime.location.ISO6709':
+                    '+40.7128-074.0060+010.000/',
+                'com.apple.quicktime.make': 'Apple',
+                'com.apple.quicktime.model': 'iPhone 15',
+            }}})
+        by_name, _ = _classify(tmp_path)
+        a = by_name['Imports - 96 of 283.m4v']
+        assert a.media_type == 'video'
+        assert a.tier == bt.TIER_TRUSTED
+        assert a.date_source == 'quicktime'
+        assert a.has_gps and a.camera == 'Apple iPhone 15'
+
+    def test_m4v_without_embedded_date_is_suspect(self, tmp_path,
+                                                  monkeypatch):
+        (tmp_path / 'clip.m4v').write_bytes(b'\x00' * 100)
+        monkeypatch.setattr(bt.ffmpeg, 'probe', lambda fp: {
+            'streams': [{'codec_type': 'video', 'tags': {}}],
+            'format': {'tags': {'major_brand': 'M4V '}}})
+        by_name, _ = _classify(tmp_path)
+        a = by_name['clip.m4v']
+        assert a.tier == bt.TIER_SUSPECT
+        assert 'no_embedded_date' in a.reasons
+
     def test_mov_without_creation_date_is_suspect(self, tmp_path, monkeypatch):
         (tmp_path / 'IMG_1009.mov').write_bytes(b'\x00' * 100)
         monkeypatch.setattr(bt.ffmpeg, 'probe', lambda fp: {
