@@ -823,7 +823,13 @@ def _bracket_candidate(label, members, target):
         span = n.embedded_date - p.embedded_date
         fraction = ((target_pos - p_pos) / (n_pos - p_pos)
                     if n_pos > p_pos else 0.5)
-        proposed = p.embedded_date + span * fraction
+        # Nearest-anchor estimator, chosen by leave-one-out evaluation
+        # on the real backlog (2026-12-28): photos cluster at events,
+        # so interpolation lands between clusters on days nothing was
+        # taken. Nearest-anchor exact-day rates: 94.8% at span<=36h,
+        # 56.5% at span<=7d (vs interpolation 93.9% / 26.9%).
+        proposed = (p.embedded_date if fraction <= 0.5
+                    else n.embedded_date)
         if span <= timedelta(hours=36):
             confidence = 'high'
         elif span <= timedelta(days=7):
@@ -894,6 +900,15 @@ def _apply_date_proposals(assessments):
             return (_CONFIDENCE_RANK[confidence], -width)
 
         confidence, proposed, evidence, start, end = max(options, key=rank)
+        if ('save_time_stamped' in a.reasons and proposed
+                and 'filename' not in evidence):
+            # Batch position of a save-time-stamped file reflects save
+            # order, not capture spacing (WeChat clusters saved days
+            # later); spot-check found these a day off. Downgrade.
+            confidence = {'high': 'medium', 'medium': 'low',
+                          'low': 'low'}[confidence]
+            evidence += ('; downgraded: save-time-stamped file, batch '
+                         'position may reflect save order')
         if (proposed and a.download_date
                 and proposed > a.download_date + timedelta(days=1)):
             # Proposal postdates the save: evidence conflicts, say so.
