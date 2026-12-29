@@ -670,7 +670,8 @@ class TestDateProposals:
         by_name, _ = _classify(tmp_path)
         a = by_name['IMG_4501.jpg']
         assert a.proposal_confidence == 'high'
-        assert a.proposed_date == datetime(2026, 7, 14, 10, 2)
+        # Nearest-anchor estimator (LOO-chosen): fraction 0.5 -> prev.
+        assert a.proposed_date == datetime(2026, 7, 14, 10, 0)
         assert 'IMG sequence' in a.proposal_evidence
 
     def test_batch_bracket_validated_monotonic(self, tmp_path):
@@ -682,8 +683,31 @@ class TestDateProposals:
         by_name, _ = _classify(tmp_path)
         a = by_name['Imports - 3 of 5.jpg']
         assert a.proposal_confidence == 'medium'  # 2-day bracket
-        assert a.proposed_date == datetime(2026, 7, 3, 10, 0)
+        assert a.proposed_date == datetime(2026, 7, 2, 10, 0)
         assert 'batch' in a.proposal_evidence
+
+    def test_save_time_bracket_proposal_downgraded(self):
+        # Save-time-stamped suspect in a tight bracket: high -> medium,
+        # because batch position may reflect save order (spot-check
+        # 2026-12-28 found WeChat clusters a day off).
+        def anchor(n, day):
+            return FileAssessment(
+                filepath=f'/x/Imports - {n} of 5.jpg',
+                filename=f'Imports - {n} of 5.jpg', ext='jpg',
+                media_type='picture', size_bytes=1, tier='trusted',
+                embedded_date=datetime(2026, 7, day, 10),
+                date_source='exif_original',
+                best_date=datetime(2026, 7, day, 10))
+        suspect = FileAssessment(
+            filepath='/x/Imports - 3 of 5.jpg',
+            filename='Imports - 3 of 5.jpg', ext='jpg',
+            media_type='picture', size_bytes=1, tier='suspect',
+            reasons=['save_time_stamped'])
+        assessments = [anchor(1, 1), anchor(2, 2), suspect,
+                       anchor(4, 2), anchor(5, 3)]
+        bt._apply_date_proposals(assessments)
+        assert suspect.proposal_confidence == 'medium'
+        assert 'downgraded' in suspect.proposal_evidence
 
     def test_batch_not_monotonic_not_trusted(self, tmp_path):
         # Anchors run backwards: ordering is not chronological, so no
