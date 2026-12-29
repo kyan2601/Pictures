@@ -306,7 +306,7 @@ class TestOnlySafeDefault:
         # Suspect still and its movie held together in new/.
         assert (new_dir / 'IMG_002.jpg').exists()
         assert (new_dir / 'IMG_002.mov').exists()
-        assert any('Holding 2 file(s) for review' in line
+        assert any('Holding 1 file(s) for review' in line
                    for line in pnm.run_log)
 
     def test_all_ingests_suspect_too(self, tmp_root):

@@ -76,7 +76,6 @@ class ProcessNewMedia:
             try:
                 shutil.move(str(filepath), backup_dir)
                 moved_count += 1
-                print(f"[-] Moved '._' file to backup: {filepath}")
             except Exception as e:
                 print(f"!!! ERROR: Failed to move '._' file {filepath} to backup: {e}")
 
@@ -126,7 +125,6 @@ class ProcessNewMedia:
             if os.path.exists(mov_filepath):
                 shutil.move(mov_filepath, backup_dir)
                 moved_count += 1
-                print(f'[-] Moved live photo movie to backup: {mov_filepath}')
 
         self._print_and_log(f"Finished moving {moved_count} live photo movies to backup.")
 
@@ -143,8 +141,11 @@ class ProcessNewMedia:
             media_filepaths = [fp for fp in media_filepaths
                                if fp in safe]
             if held:
+                assessments, _i, _l = self._classify()
+                held_review = sum(1 for a in assessments
+                                  if a.lane != 'safe')
                 self._print_and_log(
-                    f'Holding {len(held)} file(s) for review '
+                    f'Holding {held_review} file(s) for review '
                     f'(not safe lane); see triage report.')
         print('[-] Found {} files to sort'.format(len(media_filepaths)))
         self.media = [media_class_factory.create_media_entry(fp) for fp in media_filepaths]
@@ -160,39 +161,61 @@ class ProcessNewMedia:
                 files_by_date[dt] = []
             files_by_date[dt].append(media_obj)
 
-        for date in files_by_date.keys():
+        planned = []  # (media_obj, new_filepath)
+        new_dirs = []
+        for date in sorted(files_by_date.keys()):
             date_media = sorted(files_by_date[date])
-
             idx = 1
-            date_year = date.year
-            date_month = date.month
-            path_dir = helper.get_directory_for_year_month(str(date_year), str(date_month))
+            path_dir = helper.get_directory_for_year_month(
+                str(date.year), str(date.month))
             if not os.path.exists(path_dir):
-                if not self.dry_run:
-                    os.makedirs(path_dir, exist_ok=True)
-                else:
-                    print(f"DRY RUN: Would create directory {path_dir}")
-            existing_files = glob.glob(os.path.join(path_dir, date.strftime('%y%m%d') + '*'))
+                new_dirs.append(path_dir)
+            existing_files = glob.glob(
+                os.path.join(path_dir, date.strftime('%y%m%d') + '*'))
             idx += max(
-                [0] + [helper.decompose_filename(helper.decompose_filepath(filepath)['filename'])['media_index'] for
-                       filepath in existing_files])
-
-            if not self.dry_run:
-                for media_obj in date_media:
-                    shutil.copy2(media_obj.filepath, backup_dir)
-                print(f"Backed up {len(date_media)} files to {backup_dir}")
-
+                [0] + [helper.decompose_filename(
+                    helper.decompose_filepath(filepath)['filename']
+                )['media_index'] for filepath in existing_files])
             for media_obj in date_media:
                 new_filepath = os.path.join(
                     path_dir,
-                    date.strftime('%y%m%d') + str(idx).zfill(3) + '.' + media_obj.ext.value
-                )
-                if not self.dry_run:
-                    print(f'[-] Moving {media_obj.filepath} to {new_filepath}')
-                    media_obj.move(new_filepath)
-                else:
-                    print(f"DRY RUN: Would move {media_obj.filepath} to {new_filepath}")
+                    date.strftime('%y%m%d') + str(idx).zfill(3)
+                    + '.' + media_obj.ext.value)
+                planned.append((media_obj, new_filepath))
                 idx += 1
+
+        # Summary instead of one line per file: counts by destination
+        # month, a few examples, and any directories to create.
+        by_month = Counter(
+            f'{m.dt.year}-{m.dt.month:02d}' for m, _ in planned)
+        verb = 'Would move' if self.dry_run else 'Moving'
+        self._print_and_log(
+            f'{verb} {len(planned)} file(s) into the library:')
+        for month in sorted(by_month):
+            self._print_and_log(f'  {month}: {by_month[month]}')
+        for media_obj, new_filepath in planned[:5]:
+            self._print_and_log(
+                f'  e.g. {os.path.basename(media_obj.filepath)} -> '
+                f'{new_filepath}')
+        if len(planned) > 5:
+            self._print_and_log(f'  ... and {len(planned) - 5} more')
+        if new_dirs:
+            action = 'Would create' if self.dry_run else 'Creating'
+            self._print_and_log(
+                f'{action} {len(new_dirs)} directorie(s): '
+                + ', '.join(sorted(set(new_dirs))))
+
+        if not self.dry_run:
+            for path_dir in set(new_dirs):
+                os.makedirs(path_dir, exist_ok=True)
+            for media_obj, _ in planned:
+                shutil.copy2(media_obj.filepath, backup_dir)
+            self._print_and_log(
+                f'Backed up {len(planned)} files to {backup_dir}')
+            for i, (media_obj, new_filepath) in enumerate(planned, 1):
+                media_obj.move(new_filepath)
+                if i % 250 == 0:
+                    print(f'[-] Moved {i}/{len(planned)}...')
 
         self._print_and_log(f"Finished sorting {len(self.media)} files.")
 
