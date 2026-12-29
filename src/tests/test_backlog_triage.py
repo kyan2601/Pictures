@@ -492,6 +492,24 @@ class TestSummaryAndReport:
         assert summary['live_photo_movies'] == 1
         assert summary['lanes']['safe'] == 1
 
+    def test_report_builds_proposals_page(self, tmp_root, capsys):
+        backlog = self._seed_backlog(tmp_root / 'new')
+        summary = BacklogTriage(directory=str(backlog)).report(now=NOW)
+        proposals = tmp_root / 'review' / 'backlog' / 'proposals.html'
+        assert summary['proposals_page_path'] == str(proposals)
+        page_html = proposals.read_text()
+        assert 'Proposed Dates' in page_html
+        assert 'High confidence' in page_html
+        assert 'No proposal' in page_html
+        # Every suspect file appears on the full list.
+        for name in ('IMG_5002.jpg', 'Screenshot_20261101_090000.png'):
+            assert name in page_html
+        # Dashboard links to it.
+        dashboard = (tmp_root / 'review' / 'backlog'
+                     / 'index.html').read_text()
+        assert 'proposals.html' in dashboard
+        assert 'Proposals page:' in capsys.readouterr().out
+
     def test_report_missing_directory(self, tmp_root, capsys):
         assert BacklogTriage(
             directory=str(tmp_root / 'nope')).report(now=NOW) is None
