@@ -1298,17 +1298,19 @@ class BacklogTriage:
             for c in ('high', 'medium', 'low', 'none'))
         rows = []
         for confidence in ('high', 'medium', 'low'):
-            for ex in props[confidence]['examples']:
+            for ex in props[confidence]['examples'][:3]:
                 when = ex['proposed'] or '—'
+                evidence = html.escape(ex['evidence'] or '')
                 rows.append(
-                    f'<div class="attention-row {levels[confidence]}">'
-                    f'<div><div class="attention-count">{when}</div>'
-                    f'<div class="attention-share">{confidence}</div></div>'
-                    f'<div><div class="attention-title">'
-                    f'{html.escape(ex["filename"])}</div>'
-                    f'<div class="attention-desc">'
-                    f'{html.escape(ex["evidence"] or "")}</div>'
-                    f'</div></div>')
+                    f'<div class="proposal-row {levels[confidence]}">'
+                    f'<span class="proposal-date">{when}</span>'
+                    f'<span class="proposal-main">'
+                    f'<span class="proposal-file">'
+                    f'{html.escape(ex["filename"])}</span> '
+                    f'<span class="proposal-evidence" '
+                    f'title="{evidence}">{evidence}</span></span>'
+                    f'<span class="proposal-chip">{confidence}</span>'
+                    f'</div>')
         intro = ('<p class="dash-sub">Suggested capture dates for '
                  'needs-review files, from filename dates and trusted '
                  'neighbours in camera sequences / validated export '
@@ -1316,9 +1318,9 @@ class BacklogTriage:
                  f'approval. Batch orderings validated as chronological: '
                  f'{s["batch_stats"]["validated"]}/'
                  f'{s["batch_stats"]["groups"]}.</p>')
-        examples = (f'<div class="attention-list">{"".join(rows)}</div>'
+        examples = (f'<div class="proposal-list">{"".join(rows)}</div>'
                     if rows else '')
-        return (intro + f'<div class="lane-cards">{cards}</div>'
+        return (intro + f'<div class="proposal-cards">{cards}</div>'
                 + examples)
 
     # -- Section 3: metadata forms ---------------------------------------
