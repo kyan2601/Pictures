@@ -11,11 +11,39 @@ from src.classes.entities.MetadataFile import MetadataFile
 
 
 class ProcessNewMedia:
-    def __init__(self, dry_run=True, directory=None):
+    def __init__(self, dry_run=True, directory=None, only_safe=True):
         self.dry_run = dry_run
         self.directory = directory or constants.NEW_MEDIA_DIR
+        # Safe-lane ingest is the default: classify first (BacklogTriage)
+        # and ingest only files whose embedded date is trusted, leaving
+        # suspect/problem files in place for review. only_safe=False
+        # (CLI --all) restores the old ingest-everything behaviour.
+        self.only_safe = only_safe
         self.run_log = []
         self.media = []
+        self._classification = None
+
+    def _classify(self):
+        if self._classification is None:
+            from src.classes.workflows.BacklogTriage import (
+                classify_directory)
+            assessments, ignored, live_movies, _batch = (
+                classify_directory(self.directory))
+            self._classification = (assessments, ignored, live_movies)
+            safe = [a for a in assessments if a.lane == 'safe']
+            held = [a for a in assessments if a.lane != 'safe']
+            self._print_and_log(
+                f'Triage: {len(safe)} safe to ingest, '
+                f'{len(held)} held for review '
+                f'({sum(1 for a in held if a.lane == "needs-review")} '
+                f'needs-review, '
+                f'{sum(1 for a in held if a.lane == "problem")} '
+                f'problem), {len(live_movies)} Live Photo movie(s).')
+        return self._classification
+
+    def _safe_filepaths(self):
+        assessments, _ignored, _live = self._classify()
+        return {a.filepath for a in assessments if a.lane == 'safe'}
 
     def _print_and_log(self, message):
         print(message)
@@ -71,6 +99,20 @@ class ProcessNewMedia:
         print(pt)
 
         live_photo_movies = helper.identify_live_photo_movies(media_filepaths)
+        if self.only_safe:
+            # Scope removal to safe stills: a suspect still's Live
+            # Photo movie stays with it in new/ for session triage.
+            safe_stems = {os.path.splitext(fp)[0].lower()
+                          for fp in self._safe_filepaths()}
+            held = [m for m in live_photo_movies
+                    if os.path.splitext(m)[0].lower() not in safe_stems]
+            live_photo_movies = [
+                m for m in live_photo_movies
+                if os.path.splitext(m)[0].lower() in safe_stems]
+            if held:
+                self._print_and_log(
+                    f'Holding {len(held)} Live Photo movie(s) paired '
+                    f'with held stills.')
 
         if self.dry_run:
             self._print_and_log(f"DRY RUN: Would move {len(live_photo_movies)} live photo movies to backup")
@@ -95,6 +137,15 @@ class ProcessNewMedia:
             self._print_and_log("No new files found to sort.")
             return
 
+        if self.only_safe:
+            safe = self._safe_filepaths()
+            held = [fp for fp in media_filepaths if fp not in safe]
+            media_filepaths = [fp for fp in media_filepaths
+                               if fp in safe]
+            if held:
+                self._print_and_log(
+                    f'Holding {len(held)} file(s) for review '
+                    f'(not safe lane); see triage report.')
         print('[-] Found {} files to sort'.format(len(media_filepaths)))
         self.media = [media_class_factory.create_media_entry(fp) for fp in media_filepaths]
 
@@ -188,6 +239,11 @@ class ProcessNewMedia:
         self._index_metadata()
 
     def run(self):
+        if self.only_safe:
+            self._print_and_log(
+                'Safe-lane ingest (default): only trusted-date files '
+                'will be ingested. Use --all to ingest everything.')
+            self._classify()
         self._delete_dot_underscore_files()
         self._identify_live_photo_movies()
         self._sort_and_rename_new_pictures()

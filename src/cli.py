@@ -23,7 +23,8 @@ from src.classes.workflows.YearInReview import YearInReview
 
 
 def _process_new(args):
-    ProcessNewMedia(dry_run=not args.execute, directory=args.directory).run()
+    ProcessNewMedia(dry_run=not args.execute, directory=args.directory,
+                    only_safe=not args.all).run()
 
 
 def _cleanup(args):
@@ -156,6 +157,11 @@ def main(argv=None):
     process_new_parser.add_argument(
         '--directory', help="Directory to process (defaults to the whole 'new/' directory).")
     process_new_parser.add_argument('--execute', action='store_true', help='Apply changes (default is dry run).')
+    process_new_parser.add_argument(
+        '--all', action='store_true',
+        help='Ingest everything, including suspect/problem files. '
+             'Default is safe-lane only: classify first and hold '
+             'untrusted-date files in new/ for review.')
     process_new_parser.set_defaults(func=_process_new)
 
     cleanup_parser = subparsers.add_parser(
