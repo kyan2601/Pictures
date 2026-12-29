@@ -304,6 +304,14 @@ class FileAssessment:
     mtime: datetime = None
     filename_date: datetime = None
     sequence_number: int = None
+    # Date proposal for suspect files (see _apply_date_proposals):
+    # a suggested capture date with confidence + evidence, for human
+    # approval. Never applied automatically.
+    proposed_date: datetime = None
+    proposal_confidence: str = None  # 'high' | 'medium' | 'low'
+    proposal_evidence: str = None
+    proposal_range_start: datetime = None
+    proposal_range_end: datetime = None
 
     @property
     def lane(self):
@@ -738,10 +746,174 @@ def _exact_duplicate_groups(assessments):
     return groups
 
 
+
+# ----------------------------------------------------------------------
+# Date proposals for suspect files.
+#
+# Evidence, strongest first: filename-embedded date; bracketing by
+# trusted neighbours in an ordering (camera sequence IMG_####, or an
+# export batch "Name - N of M" whose trusted anchors validate as
+# chronological); nearest trusted neighbour; save/download date as an
+# upper bound only. Proposals carry confidence + evidence and are
+# never applied automatically -- they exist for human approval.
+# ----------------------------------------------------------------------
+
+_BATCH_PATTERN = re.compile(r'^(.*?)\s+-\s+(\d+)\s+of\s+(\d+)\b')
+_CONFIDENCE_RANK = {'high': 3, 'medium': 2, 'low': 1}
+
+
+def _is_anchor(assessment):
+    """Trusted enough to vouch for a neighbour's date."""
+    return (assessment.lane == 'safe' and assessment.embedded_date
+            and assessment.date_source != 'exif_modified'
+            and 'save_time_stamped' not in assessment.reasons)
+
+
+def _ordering_groups(assessments):
+    """Yield (label, [(position, assessment), ...] sorted, validated).
+
+    Two orderings: camera sequence counters, and export batches.
+    A batch ordering is only trusted when its anchors' embedded dates
+    are (near-)monotonic in batch position -- validated from the data,
+    not assumed.
+    """
+    sequences = defaultdict(list)
+    batches = defaultdict(list)
+    for a in assessments:
+        seq = re.match(r'^(IMG|DSC)[_-]?(\d{3,6})(?:\D|$)',
+                       a.filename, re.IGNORECASE)
+        if seq:
+            sequences[seq.group(1).upper()].append((int(seq.group(2)), a))
+        batch = _BATCH_PATTERN.match(a.filename)
+        if batch:
+            key = (os.path.dirname(a.filepath),
+                   batch.group(1).strip().lower(), int(batch.group(3)))
+            batches[key].append((int(batch.group(2)), a))
+
+    for prefix, members in sequences.items():
+        yield f'{prefix} sequence', sorted(members), True
+    for (_dir, prefix, total), members in batches.items():
+        members = sorted(members)
+        anchors = [(pos, a) for pos, a in members if _is_anchor(a)]
+        validated = False
+        if len(anchors) >= 3:
+            pairs = list(zip(anchors, anchors[1:]))
+            inversions = sum(
+                1 for (_, prev), (_, nxt) in pairs
+                if nxt.embedded_date < prev.embedded_date - timedelta(days=1))
+            validated = inversions <= max(0, len(pairs) // 10)
+        yield f'"{prefix} - N of {total}" batch', members, validated
+
+
+def _bracket_candidate(label, members, target):
+    """Proposal from trusted neighbours around target in an ordering."""
+    positions = [pos for pos, _ in members]
+    target_pos = next(pos for pos, a in members if a is target)
+    prev_anchor = next(
+        ((pos, a) for pos, a in reversed(members)
+         if pos < target_pos and _is_anchor(a)), None)
+    next_anchor = next(
+        ((pos, a) for pos, a in members
+         if pos > target_pos and _is_anchor(a)), None)
+
+    if prev_anchor and next_anchor:
+        (p_pos, p), (n_pos, n) = prev_anchor, next_anchor
+        if n.embedded_date < p.embedded_date:
+            return None  # ordering breaks here; do not guess
+        span = n.embedded_date - p.embedded_date
+        fraction = ((target_pos - p_pos) / (n_pos - p_pos)
+                    if n_pos > p_pos else 0.5)
+        proposed = p.embedded_date + span * fraction
+        if span <= timedelta(hours=36):
+            confidence = 'high'
+        elif span <= timedelta(days=7):
+            confidence = 'medium'
+        elif span <= timedelta(days=90):
+            confidence = 'low'
+        else:
+            return None
+        evidence = (f'bracketed in {label} by {p.filename} '
+                    f'({p.embedded_date:%Y-%m-%d}) and {n.filename} '
+                    f'({n.embedded_date:%Y-%m-%d})')
+        return (confidence, proposed, evidence,
+                p.embedded_date, n.embedded_date)
+
+    anchor = prev_anchor or next_anchor
+    if anchor:
+        pos, a = anchor
+        if abs(target_pos - pos) <= 2:
+            side = 'after' if prev_anchor else 'before'
+            evidence = (f'immediately {side} trusted {a.filename} '
+                        f'({a.embedded_date:%Y-%m-%d}) in {label}')
+            return ('low', a.embedded_date, evidence,
+                    a.embedded_date, a.embedded_date)
+    return None
+
+
+def _apply_date_proposals(assessments):
+    """Attach a proposed capture date to each suspect file, if the
+    evidence supports one. Returns batch-ordering validation stats."""
+    candidates = defaultdict(list)
+    batch_stats = {'groups': 0, 'validated': 0}
+    for label, members, validated in _ordering_groups(assessments):
+        if 'batch' in label:
+            batch_stats['groups'] += 1
+            batch_stats['validated'] += 1 if validated else 0
+        if not validated:
+            continue
+        member_set = {id(a) for _, a in members}
+        for _, a in members:
+            if a.tier != TIER_SUSPECT:
+                continue
+            candidate = _bracket_candidate(label, members, a)
+            if candidate:
+                candidates[id(a)].append(candidate)
+
+    for a in assessments:
+        if a.tier != TIER_SUSPECT:
+            continue
+        options = list(candidates.get(id(a), []))
+        if a.filename_date:
+            confidence = ('medium' if 'filename_date_mismatch' in a.reasons
+                          else 'high')
+            options.append((confidence, a.filename_date,
+                            'date embedded in filename',
+                            a.filename_date, a.filename_date))
+        if a.download_date:
+            options.append(('low', None,
+                            f'captured on/before save date '
+                            f'{a.download_date:%Y-%m-%d} (upper bound only)',
+                            None, a.download_date))
+        if not options:
+            continue
+
+        def rank(option):
+            confidence, _date, _ev, start, end = option
+            width = ((end - start).total_seconds()
+                     if start and end else float('inf'))
+            return (_CONFIDENCE_RANK[confidence], -width)
+
+        confidence, proposed, evidence, start, end = max(options, key=rank)
+        if (proposed and a.download_date
+                and proposed > a.download_date + timedelta(days=1)):
+            # Proposal postdates the save: evidence conflicts, say so.
+            confidence = {'high': 'medium', 'medium': 'low',
+                          'low': 'low'}[confidence]
+            evidence += (f'; conflicts with save date '
+                         f'{a.download_date:%Y-%m-%d}')
+        a.proposed_date = proposed
+        a.proposal_confidence = confidence
+        a.proposal_evidence = evidence
+        a.proposal_range_start = start
+        a.proposal_range_end = end
+    return batch_stats
+
+
 def classify_directory(directory, now=None):
     """Classify every decision-bearing file under `directory`.
 
-    Returns (assessments, dot_underscore_count, live_photo_movies).
+    Returns (assessments, dot_underscore_count, live_photo_movies,
+    batch_stats). Suspect assessments carry date proposals.
     Dot-underscore (AppleDouble) files and Live Photo movies are counted
     but not classified: process-new already sweeps both to backup, and a
     Live Photo movie needs no decision of its own -- its fate follows its
@@ -764,11 +936,12 @@ def classify_directory(directory, now=None):
 
     _apply_copy_day_clusters(assessments)
     _apply_sequence_breaks(assessments)
-    return assessments, dot_underscore, live_photo_movies
+    batch_stats = _apply_date_proposals(assessments)
+    return assessments, dot_underscore, live_photo_movies, batch_stats
 
 
 def summarize(assessments, dot_underscore=0, live_photo_movies=0,
-              duplicate_groups=None):
+              batch_stats=None, duplicate_groups=None):
     """Aggregate assessments into the report summary dict."""
     if duplicate_groups is None:
         duplicate_groups = _exact_duplicate_groups(assessments)
@@ -791,6 +964,20 @@ def summarize(assessments, dot_underscore=0, live_photo_movies=0,
             'examples': [a.filename for a in members[:3]],
             'lanes': {lane: sum(1 for a in members if a.lane == lane)
                       for lane in ('safe', 'needs-review', 'problem')},
+        }
+
+    proposals = {}
+    for confidence in ('high', 'medium', 'low', 'none'):
+        members = [a for a in assessments if a.tier == TIER_SUSPECT
+                   and (a.proposal_confidence or 'none') == confidence]
+        proposals[confidence] = {
+            'count': len(members),
+            'examples': [
+                {'filename': a.filename,
+                 'proposed': (a.proposed_date.strftime('%Y-%m-%d')
+                              if a.proposed_date else None),
+                 'evidence': a.proposal_evidence}
+                for a in members[:5]],
         }
 
     by_month = Counter(
@@ -821,6 +1008,8 @@ def summarize(assessments, dot_underscore=0, live_photo_movies=0,
         'duplicate_files': sum(len(g) for g in duplicate_groups),
         'unsupported': [a.filename for a in assessments
                         if a.media_type == 'unsupported'],
+        'proposals': proposals,
+        'batch_stats': batch_stats or {'groups': 0, 'validated': 0},
     }
 
 
@@ -845,9 +1034,11 @@ class BacklogTriage:
         if not os.path.isdir(self.directory):
             print(f'Backlog directory does not exist: {self.directory}')
             return None
-        assessments, dot_underscore, live_photo_movies = self.scan(now=now)
+        (assessments, dot_underscore, live_photo_movies,
+         batch_stats) = self.scan(now=now)
         summary = summarize(assessments, dot_underscore,
-                            live_photo_movies=len(live_photo_movies))
+                            live_photo_movies=len(live_photo_movies),
+                            batch_stats=batch_stats)
         self._print_summary(summary)
         page_path = GallerySite(constants.REVIEW_DIR).add_page(
             self.CATEGORY, 'index', 'Backlog Preflight',
@@ -883,6 +1074,22 @@ class BacklogTriage:
                 examples = ', '.join(entry['examples'])
                 print(f"  {code}: {entry['count']} "
                       f"({REASON_LABELS.get(code, code)}) e.g. {examples}")
+        suspect = s['lanes']['needs-review']
+        if suspect:
+            props = s['proposals']
+            print(f"Proposed dates for {suspect} needs-review file(s): "
+                  f"{props['high']['count']} high, "
+                  f"{props['medium']['count']} medium, "
+                  f"{props['low']['count']} low, "
+                  f"{props['none']['count']} no proposal "
+                  f"(batch orderings validated: "
+                  f"{s['batch_stats']['validated']}/"
+                  f"{s['batch_stats']['groups']})")
+            for confidence in ('high', 'medium', 'low'):
+                for ex in props[confidence]['examples'][:3]:
+                    when = ex['proposed'] or '—'
+                    print(f"  [{confidence}] {ex['filename']}: {when} "
+                          f"({ex['evidence']})")
         print('Metadata forms (form metadata arrived in, not source):')
         for form, entry in s['by_form'].items():
             if not entry['count']:
@@ -1065,6 +1272,55 @@ class BacklogTriage:
                          f'{"".join(rendered)}</div>')
         return ''.join(parts)
 
+
+    # -- Section 2b: proposed dates --------------------------------------
+
+    def _proposals_html(self, s):
+        suspect = s['lanes']['needs-review']
+        if not suspect:
+            return ('<div class="empty-note"><strong>✓</strong> '
+                    'No needs-review files, so no dates to propose.</div>')
+        props = s['proposals']
+        levels = {'high': 'good', 'medium': 'ok', 'low': 'muted',
+                  'none': 'low'}
+        labels = {'high': 'High confidence',
+                  'medium': 'Medium confidence',
+                  'low': 'Low confidence / bound only',
+                  'none': 'No proposal'}
+        cards = ''.join(
+            f'<div class="lane-card {levels[c]}'
+            f'{" empty" if not props[c]["count"] else ""}">'
+            f'<div class="lane-count">{props[c]["count"]:,}</div>'
+            f'<div class="lane-name">{labels[c]}'
+            f'<span class="lane-pct">'
+            f'{self._pct_text(props[c]["count"], suspect)}</span></div>'
+            f'</div>'
+            for c in ('high', 'medium', 'low', 'none'))
+        rows = []
+        for confidence in ('high', 'medium', 'low'):
+            for ex in props[confidence]['examples']:
+                when = ex['proposed'] or '—'
+                rows.append(
+                    f'<div class="attention-row {levels[confidence]}">'
+                    f'<div><div class="attention-count">{when}</div>'
+                    f'<div class="attention-share">{confidence}</div></div>'
+                    f'<div><div class="attention-title">'
+                    f'{html.escape(ex["filename"])}</div>'
+                    f'<div class="attention-desc">'
+                    f'{html.escape(ex["evidence"] or "")}</div>'
+                    f'</div></div>')
+        intro = ('<p class="dash-sub">Suggested capture dates for '
+                 'needs-review files, from filename dates and trusted '
+                 'neighbours in camera sequences / validated export '
+                 'batches. Proposals only — nothing is applied without '
+                 f'approval. Batch orderings validated as chronological: '
+                 f'{s["batch_stats"]["validated"]}/'
+                 f'{s["batch_stats"]["groups"]}.</p>')
+        examples = (f'<div class="attention-list">{"".join(rows)}</div>'
+                    if rows else '')
+        return (intro + f'<div class="lane-cards">{cards}</div>'
+                + examples)
+
     # -- Section 3: metadata forms ---------------------------------------
 
     def _forms_html(self, s):
@@ -1189,6 +1445,8 @@ class BacklogTriage:
              'html': self._verdict_html(s)},
             {'heading': 'Needs your attention', 'note': '', 'items': [],
              'html': self._attention_html(s)},
+            {'heading': 'Proposed dates', 'note': '', 'items': [],
+             'html': self._proposals_html(s)},
             {'heading': 'Metadata forms', 'note': '', 'items': [],
              'html': self._forms_html(s)},
             {'heading': 'Context', 'note': '', 'items': [],
