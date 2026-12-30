@@ -56,11 +56,12 @@ class AssignDate:
         return filtered
 
     def _split_out_live_photo_movies(self, filepaths):
-        live_photo_movies = set(helper.identify_live_photo_movies(filepaths))
-        # Also sweep Live Photo movies paired with assigned stills
-        # even when the movie itself was not in the passed file list:
-        # otherwise it is orphaned in new/ once its still leaves, and
-        # pairing detection can no longer recognize it.
+        # Same pairing logic as process-new (helper), but the
+        # candidate list also includes sibling .mov files of the
+        # assigned stills: a movie paired with an assigned still
+        # must be swept even when it was not itself passed, or it
+        # is orphaned in new/ once its still leaves.
+        candidates = list(filepaths)
         for filepath in filepaths:
             stem, ext = os.path.splitext(filepath)
             if ext.lstrip('.').lower() not in constants.PICTURE_EXTENSIONS:
@@ -68,8 +69,11 @@ class AssignDate:
             for mov_ext in ('.mov', '.MOV'):
                 sibling = stem + mov_ext
                 if os.path.exists(sibling):
-                    live_photo_movies.add(sibling)
-        remaining = [fp for fp in filepaths if fp not in live_photo_movies]
+                    candidates.append(sibling)
+        live_photo_movies = set(
+            helper.identify_live_photo_movies(candidates))
+        remaining = [fp for fp in filepaths
+                     if fp not in live_photo_movies]
         return remaining, sorted(live_photo_movies)
 
     def _remove_live_photo_movies(self, live_photo_movies):
