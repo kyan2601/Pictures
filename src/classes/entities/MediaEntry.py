@@ -51,6 +51,13 @@ class MediaEntry(ABC):
     def _extract_metadata(self):
         pass
 
+    def _ensure_dimensions(self):
+        # Invariant: width/height are never None after load. The file
+        # itself always knows its dimensions, so a gap here is an
+        # extraction bug, not missing data. PictureEntry/VideoEntry
+        # implement the fill; other entry types leave it a no-op.
+        pass
+
     def load(self):
         if not helper.is_new_media(self.filepath):
             self._get_metadata_file()
@@ -59,6 +66,8 @@ class MediaEntry(ABC):
             self._load_metadata()
         else:
             self._extract_metadata()
+        if self.width is None or self.height is None:
+            self._ensure_dimensions()
 
     def move(self, new_path):
         shutil.move(self.filepath, new_path)
