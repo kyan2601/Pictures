@@ -66,8 +66,8 @@ class MediaEntry(ABC):
             self._load_metadata()
         else:
             self._extract_metadata()
-        if self.width is None or self.height is None:
-            self._ensure_dimensions()
+            if self.width is None or self.height is None:
+                self._ensure_dimensions()
 
     def move(self, new_path):
         shutil.move(self.filepath, new_path)
