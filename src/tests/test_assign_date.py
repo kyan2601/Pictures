@@ -219,3 +219,16 @@ class TestPlacement:
 
         mf = MetadataFile.get_instance(2025)
         assert str(tmp_root / '2025' / '06' / '250615001.jpg') in set(mf.df['filepath'])
+
+
+class TestLivePhotoSweep:
+    def test_sweeps_movie_not_in_file_list(self, tmp_root, monkeypatch):
+        _patch_factory(monkeypatch)
+        new_dir = tmp_root / 'new'
+        new_dir.mkdir()
+        (new_dir / 'photo.jpg').write_bytes(b'x')
+        (new_dir / 'photo.mov').write_bytes(b'x')
+        assigner = AssignDate(dry_run=False)
+        assigner.run([str(new_dir / 'photo.jpg')], '2025-06-15')
+        assert not (new_dir / 'photo.mov').exists()
+        assert (tmp_root / '2025' / '06' / '250615001.jpg').exists()
