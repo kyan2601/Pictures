@@ -1,4 +1,5 @@
 import os
+import warnings
 
 import pandas as pd
 import pytest
@@ -54,6 +55,46 @@ class TestGetYearFromFilepath:
         new_media_path = os.path.join(str(tmp_root), 'new', '251025004.heic')
         with pytest.raises(RuntimeError):
             helper.get_year_from_filepath(new_media_path)
+
+    def test_relative_library_path(self, tmp_root, monkeypatch):
+        monkeypatch.chdir(tmp_root)
+        assert helper.get_year_from_filepath(
+            os.path.join('2025', '10', '251025004.heic')) == 2025
+        with pytest.raises(RuntimeError):
+            helper.get_year_from_filepath(
+                os.path.join('new', '251025004.heic'))
+
+
+class TestIsNewMedia:
+    def test_absolute_and_nested_paths(self, tmp_root):
+        assert helper.is_new_media(str(tmp_root / 'new' / 'photo.jpg'))
+        assert helper.is_new_media(
+            str(tmp_root / 'new' / 'batch' / 'photo.jpg'))
+
+    def test_relative_path_resolved_from_cwd(self, tmp_root, monkeypatch):
+        monkeypatch.chdir(tmp_root)
+        assert helper.is_new_media(os.path.join('new', 'photo.jpg'))
+        assert helper.is_new_media(
+            os.path.join('.', 'new', 'batch', 'photo.jpg'))
+        assert not helper.is_new_media(
+            os.path.join('2025', '10', 'photo.jpg'))
+
+    def test_sibling_with_new_prefix_does_not_match(self, tmp_root):
+        assert not helper.is_new_media(
+            str(tmp_root / 'new-old' / 'photo.jpg'))
+        assert not helper.is_new_media(
+            str(tmp_root / '2025' / 'new' / 'photo.jpg'))
+
+
+class TestSuppressBenignExifWarnings:
+    def test_suppresses_only_bad_ifd_warning(self):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always')
+            with helper.suppress_benign_exif_warnings():
+                warnings.warn('skipping bad IFD', RuntimeWarning)
+                warnings.warn('different warning', RuntimeWarning)
+
+        assert [str(w.message) for w in caught] == ['different warning']
 
 
 class TestGetFilepathsByDirectory:

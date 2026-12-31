@@ -1,4 +1,6 @@
 import os
+import re
+from datetime import datetime, timedelta
 
 import pandas as pd
 from prettytable import PrettyTable
@@ -211,6 +213,68 @@ class LibraryStats:
         'pictures_with_hash': 'Run cleanup to backfill pixel hashes.',
     }
 
+    @staticmethod
+    def _backup_directory_time(path):
+        """Best available creation time for a backup directory.
+
+        Timestamp-prefixed backup names are authoritative. For manually
+        named backup folders, fall back to directory mtime so they still
+        appear in the housekeeping nudge.
+        """
+        name = os.path.basename(path)
+        match = re.match(r'(\d{14})(?:_|$)', name)
+        if match:
+            try:
+                return datetime.strptime(match.group(1), '%Y%m%d%H%M%S')
+            except ValueError:
+                pass
+        return datetime.fromtimestamp(os.path.getmtime(path))
+
+    @staticmethod
+    def _directory_size(path):
+        total = 0
+        for dirpath, dirnames, filenames in os.walk(path):
+            # Do not follow symlinked directories out of the backup tree.
+            dirnames[:] = [
+                dirname for dirname in dirnames
+                if not os.path.islink(os.path.join(dirpath, dirname))]
+            for filename in filenames:
+                filepath = os.path.join(dirpath, filename)
+                try:
+                    if not os.path.islink(filepath):
+                        total += os.path.getsize(filepath)
+                except OSError:
+                    continue
+        return total
+
+    @classmethod
+    def _old_backup_summary(cls, now=None, retention_days=30):
+        """Summarize backup folders older than the retention window.
+
+        Read-only: this only powers a manual-review nudge on the health
+        page. It never deletes or schedules cleanup.
+        """
+        summary = {'count': 0, 'bytes': 0, 'oldest': None,
+                   'retention_days': retention_days}
+        if not os.path.isdir(constants.BACKUP_DIR):
+            return summary
+        cutoff = (now or datetime.now()) - timedelta(days=retention_days)
+        for name in os.listdir(constants.BACKUP_DIR):
+            path = os.path.join(constants.BACKUP_DIR, name)
+            if not os.path.isdir(path) or os.path.islink(path):
+                continue
+            try:
+                created = cls._backup_directory_time(path)
+            except OSError:
+                continue
+            if created >= cutoff:
+                continue
+            summary['count'] += 1
+            summary['bytes'] += cls._directory_size(path)
+            if summary['oldest'] is None or created < summary['oldest']:
+                summary['oldest'] = created
+        return summary
+
     def _health_sections(self, per_year):
         totals = {}
         for s in per_year.values():
@@ -243,7 +307,7 @@ class LibraryStats:
         sections = [{'heading': 'Current state', 'note': '', 'items': [],
                      'html': verdict + context}]
 
-        # -- Needs attention: ranked coverage gaps ---------------------
+        # -- Integrity first; enrichment is not urgency ----------------
         gaps = []
         for key, denom, label in self._COVERAGE_DIMENSIONS:
             total_missing = totals[denom] - totals[key]
@@ -257,39 +321,72 @@ class LibraryStats:
                          worst_missing, per_year[worst_year][denom],
                          totals[denom]))
         gaps.sort(reverse=True)
-        rows = []
+
         if missing:
-            rows.append(
-                '<div class="attention-row low">'
-                f'<div><div class="attention-count">{missing:,}</div>'
-                '<div class="attention-share">files</div></div>'
-                '<div><span class="attention-title">Metadata rows '
-                'whose files are missing on disk</span>'
-                '<div class="attention-desc">Run cleanup --year '
-                '&lt;year&gt; to inspect; do not execute blindly.'
-                '</div></div></div>')
+            sections.append({
+                'heading': 'Needs your attention',
+                'note': 'Integrity issues only.',
+                'items': [],
+                'html': (
+                    '<div class="attention-list">'
+                    '<div class="attention-row low">'
+                    f'<div><div class="attention-count">{missing:,}</div>'
+                    '<div class="attention-share">files</div></div>'
+                    '<div><span class="attention-title">Metadata rows '
+                    'whose files are missing on disk</span>'
+                    '<div class="attention-desc">Run cleanup --year '
+                    '&lt;year&gt; to inspect; do not execute blindly.'
+                    '</div></div></div></div>'),
+            })
+
+        backups = self._old_backup_summary()
+        if backups['count']:
+            oldest = backups['oldest'].strftime('%Y-%m-%d')
+            folder_word = 'folder' if backups['count'] == 1 else 'folders'
+            sections.append({
+                'heading': 'Housekeeping',
+                'note': 'Manual review only; nothing is deleted '
+                        'automatically.',
+                'items': [],
+                'html': (
+                    '<div class="attention-list">'
+                    '<div class="attention-row">'
+                    f'<div><div class="attention-count">'
+                    f'{backups["count"]:,}</div>'
+                    '<div class="attention-share">old backups</div></div>'
+                    '<div><span class="attention-title">'
+                    f'{backups["count"]:,} backup {folder_word} older '
+                    f'than {backups["retention_days"]} days</span>'
+                    '<div class="attention-desc">'
+                    f'{_human_size(backups["bytes"])} total · oldest '
+                    f'{oldest}. Review manually when certain; '
+                    'cleanup-backups defaults to a dry run.'
+                    '</div></div></div></div>'),
+            })
+
+        rows = []
         for total_missing, key, label, worst_year, worst_missing, \
                 worst_denom, denom_total in gaps:
             pct_missing = self._pct(total_missing, denom_total)
-            level = 'low' if total_missing / max(denom_total, 1) > 0.5 \
-                else 'ok'
             rows.append(
-                f'<div class="attention-row {level}">'
+                '<div class="attention-row">'
                 f'<div><div class="attention-count">'
                 f'{total_missing:,}</div>'
                 f'<div class="attention-share">{pct_missing} '
-                f'missing</div></div>'
+                f'without</div></div>'
                 f'<div><span class="attention-title">{label} '
                 f'coverage</span>'
-                f'<div class="attention-desc">Worst in {worst_year} '
-                f'({worst_missing:,} of {worst_denom:,}). '
+                f'<div class="attention-desc">Largest gap in '
+                f'{worst_year} ({worst_missing:,} of {worst_denom:,}). '
                 f'{self._GAP_ACTIONS.get(key, "")}</div></div></div>')
         if not rows:
-            rows.append('<p class="dash-sub">No coverage gaps found.</p>')
+            rows.append('<p class="dash-sub">No enrichment gaps found.</p>')
         sections.append({
-            'heading': 'Needs your attention',
-            'note': 'Ranked by files missing. Coverage gaps are '
-                    'enrichment opportunities, not integrity problems.',
+            'heading': 'Enrichment opportunities',
+            'note': 'Expected coverage gaps, ranked by files without '
+                    'each kind of metadata. These are optional '
+                    'improvements, not integrity problems or urgent '
+                    'cleanup.',
             'items': [],
             'html': f'<div class="attention-list">{"".join(rows)}</div>',
         })

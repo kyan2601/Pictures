@@ -1,5 +1,5 @@
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from src import constants, helper
 from src.classes.entities.MetadataFile import MetadataFile
@@ -69,17 +69,57 @@ class TestHealthPage:
         assert written == _page_path()
         html = open(written).read()
         assert 'Current state' in html
-        assert 'Needs your attention' in html
+        assert 'Needs your attention' not in html
+        assert 'Enrichment opportunities' in html
+        assert 'optional improvements, not integrity problems' in html
+        assert 'attention-row low' not in html
         assert 'verdict' in html
         assert 'bar-fill' in html           # coverage bars
         assert 'bar-pct">67%' in html       # titled, overall
         assert 'bar-pct">33%' in html       # location, overall
         assert 'bar-pct">17%' in html       # GPS, overall
         assert 'Location coverage' in html
-        assert 'Worst in 2023 (2 of 2)' in html
+        assert 'Largest gap in 2023 (2 of 2)' in html
         assert 'GPS coverage' in html
-        assert 'Worst in 2024 (3 of 4)' in html
+        assert 'Largest gap in 2024 (3 of 4)' in html
         assert 'location enrich' in html  # gap action guidance
+
+    def test_old_backup_housekeeping_nudge(self, tmp_root):
+        _seed(tmp_root)
+        now = datetime.now().replace(microsecond=0)
+        old = tmp_root / 'backup' / (
+            (now - timedelta(days=45)).strftime('%Y%m%d%H%M%S')
+            + '_process_new')
+        old.mkdir(parents=True)
+        (old / 'a.bin').write_bytes(b'x' * 2048)
+        manual_old = tmp_root / 'backup' / 'manual_sweep'
+        manual_old.mkdir()
+        (manual_old / 'b.bin').write_bytes(b'y' * 1024)
+        manual_time = (now - timedelta(days=40)).timestamp()
+        os.utime(manual_old, (manual_time, manual_time))
+        recent = tmp_root / 'backup' / (
+            (now - timedelta(days=5)).strftime('%Y%m%d%H%M%S')
+            + '_cleanup')
+        recent.mkdir()
+        (recent / 'c.bin').write_bytes(b'z' * 4096)
+
+        summary = LibraryStats._old_backup_summary(now=now)
+        assert summary['count'] == 2
+        assert summary['bytes'] == 3072
+        assert summary['oldest'] == now - timedelta(days=45)
+
+        html = open(LibraryStats().build_health_page()).read()
+        assert 'Housekeeping' in html
+        assert '2 backup folders older than 30 days' in html
+        assert '3.0 KB total' in html
+        assert f"oldest {(now - timedelta(days=45)):%Y-%m-%d}" in html
+        assert 'nothing is deleted automatically' in html
+        assert old.exists() and manual_old.exists() and recent.exists()
+
+    def test_no_housekeeping_section_without_old_backups(self, tmp_root):
+        _seed(tmp_root)
+        html = open(LibraryStats().build_health_page()).read()
+        assert 'Housekeeping' not in html
 
     def test_serves_existing_until_regenerate(self, tmp_root, capsys):
         _seed(tmp_root)
