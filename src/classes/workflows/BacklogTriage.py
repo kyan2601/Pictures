@@ -421,6 +421,11 @@ def match_save_time_evidence(filepath):
 # ----------------------------------------------------------------------
 
 def _read_jpeg_tags(filepath):
+    with helper.suppress_benign_exif_warnings():
+        return _read_jpeg_tags_impl(filepath)
+
+
+def _read_jpeg_tags_impl(filepath):
     # Validate the image actually decodes; the exif lib alone happily
     # "parses" some truncated files.
     with PIL.Image.open(filepath) as image:

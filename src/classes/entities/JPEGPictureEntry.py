@@ -14,6 +14,10 @@ class JPEGPictureEntry(PictureEntry):
         self.ext = constants.PictureExtension.JPEG
 
     def _extract_metadata(self):
+        with helper.suppress_benign_exif_warnings():
+            self._extract_metadata_impl()
+
+    def _extract_metadata_impl(self):
         img = exif.Image(self.filepath)
 
         dt_obj = helper.try_except(lambda: datetime.strptime(img['datetime_original'], '%Y:%m:%d %H:%M:%S'),

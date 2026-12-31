@@ -1,6 +1,8 @@
 import glob
 import os
 import re
+import warnings
+from contextlib import contextmanager
 from datetime import datetime
 
 import pandas as pd
@@ -27,6 +29,21 @@ def try_except(success, failure, *exceptions):
         return success()
     except exceptions if exceptions else Exception:
         return failure() if callable(failure) else failure
+
+
+@contextmanager
+def suppress_benign_exif_warnings():
+    """Suppress the exif library's benign bad-IFD warning only.
+
+    Some otherwise-readable JPEGs contain an IFD the library cannot parse.
+    It skips that directory and still returns the tags it can read, so the
+    warning is noise during scans. Other RuntimeWarnings still surface.
+    """
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            'ignore', message=r'.*skipping bad IFD.*',
+            category=RuntimeWarning)
+        yield
 
 
 #####################################
@@ -82,6 +99,21 @@ def identify_live_photo_movies(filepaths):
 #####################################
 
 
+def _absolute_path(filepath):
+    """Return a normalized absolute path, resolving relatives from cwd."""
+    return os.path.normcase(os.path.abspath(os.path.expanduser(str(filepath))))
+
+
+def _is_within_directory(filepath, directory):
+    path = _absolute_path(filepath)
+    directory = _absolute_path(directory)
+    try:
+        return os.path.commonpath([path, directory]) == directory
+    except ValueError:
+        # Different Windows drives have no common path.
+        return False
+
+
 def get_filepaths_by_directory(directory=constants.ROOT_DIR, ignore_new_media=True) -> list[str]:
     """
     Get all media file paths from a directory recursively.
@@ -100,7 +132,7 @@ def get_filepaths_by_directory(directory=constants.ROOT_DIR, ignore_new_media=Tr
         filepaths.extend(glob.glob(os.path.join(directory, '**', f'*.{ext}'), recursive=True))
 
     if ignore_new_media:
-        filepaths = [filepath for filepath in filepaths if not filepath.startswith(constants.NEW_MEDIA_DIR)]
+        filepaths = [filepath for filepath in filepaths if not is_new_media(filepath)]
 
     return sorted(list(set(filepaths)))
 
@@ -160,23 +192,39 @@ def decompose_filename(filename):
 
 
 def is_new_media(filepath):
-    dirname = decompose_filepath(filepath)['dirname']
-    if constants.NEW_MEDIA_DIR in dirname:
-        return True
-    return False
+    """Whether filepath is inside the staging ``new/`` directory.
+
+    Relative paths are resolved against the current working directory, and
+    containment is path-component based so siblings such as ``new-old`` do
+    not match.
+    """
+    return _is_within_directory(filepath, constants.NEW_MEDIA_DIR)
 
 
 def get_year_from_filepath(filepath):
     if is_new_media(filepath):
         raise RuntimeError(f"Tried to call get_year_from_filepath() on filepath [{filepath}]")
 
-    dirname = decompose_filepath(filepath)['dirname']
     try:
-        relative_path = os.path.relpath(dirname, constants.ROOT_DIR)
-        year = int(relative_path[:4])
+        relative_path = os.path.relpath(
+            _absolute_path(filepath), _absolute_path(constants.ROOT_DIR))
+        parts = relative_path.split(os.sep)
+        if parts and parts[0].isdigit() and len(parts[0]) == 4:
+            return int(parts[0])
+
+        # Also accept paths expressed relative to the library root even if
+        # the process was launched from another directory (for example,
+        # ``2025/10/photo.jpg``).
+        original_parts = [
+            part for part in re.split(r'[\\/]+', str(filepath))
+            if part not in ('', '.')]
+        if (not os.path.isabs(str(filepath)) and original_parts
+                and original_parts[0].isdigit()
+                and len(original_parts[0]) == 4):
+            return int(original_parts[0])
+        raise ValueError(f'path is not under library root: {relative_path}')
     except Exception as e:
         raise RuntimeError(f"Could not extract year from filepath [{filepath}]: {e}")
-    return year
 
 
 def get_directory_for_year(year):
@@ -248,7 +296,8 @@ def serialize_filepath(filepath, delimiter='|/'):
     Returns:
         str: Serialized filepath
     """
-    relative_path = os.path.relpath(filepath, constants.ROOT_DIR)
+    relative_path = os.path.relpath(
+        _absolute_path(filepath), _absolute_path(constants.ROOT_DIR))
     return delimiter.join(relative_path.split(os.sep))
 
 
