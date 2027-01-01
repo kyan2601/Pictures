@@ -7,26 +7,11 @@ no network) plus `pycountry` for ISO country codes -> country names.
 """
 
 import pandas as pd
-import pycountry
-import reverse_geocoder as rg
 
 from src import constants, helper
 from src.classes.entities.MetadataFile import MetadataFile
-
-
-def _country_name(country_code):
-    try:
-        return pycountry.countries.get(alpha_2=country_code).name
-    except (AttributeError, LookupError):
-        return country_code
-
-
-def _reverse_geocode(coords):
-    """coords: list of (lat, lon). Returns list of (city, country) tuples."""
-    results = []
-    for hit in rg.search(coords):
-        results.append((hit['name'], _country_name(hit['cc'])))
-    return results
+from src.location_geocoding import country_name as _country_name
+from src.location_geocoding import reverse_geocode as _reverse_geocode
 
 
 def _has_value(value):

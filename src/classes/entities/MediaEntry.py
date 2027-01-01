@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 
 from src import constants, helper
 from src.classes.entities.MetadataFile import MetadataFile
+from src.location_geocoding import reverse_geocode_one
 
 
 class MediaEntry(ABC):
@@ -58,6 +59,24 @@ class MediaEntry(ABC):
         # implement the fill; other entry types leave it a no-op.
         pass
 
+    def _derive_location(self):
+        # Best-effort: newly extracted files with GPS get city/country
+        # immediately, so ingest needs no separate enrich step. Unlike
+        # dimensions this is not an invariant -- no GPS legitimately
+        # means no location -- and a geocoder failure must never block
+        # ingest. The location enrich command remains the missing-only
+        # backfill/repair path for anything left empty here.
+        if self.location_city or self.latitude is None \
+                or self.longitude is None:
+            return
+        try:
+            city, country = reverse_geocode_one(
+                float(self.latitude), float(self.longitude))
+        except Exception:
+            return
+        self.location_city = city
+        self.location_country = country
+
     def load(self):
         if not helper.is_new_media(self.filepath):
             self._get_metadata_file()
@@ -68,6 +87,7 @@ class MediaEntry(ABC):
             self._extract_metadata()
             if self.width is None or self.height is None:
                 self._ensure_dimensions()
+            self._derive_location()
 
     def move(self, new_path):
         shutil.move(self.filepath, new_path)
